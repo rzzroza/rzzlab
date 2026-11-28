@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
 import { FactorBadge } from "@/components/FactorBadge";
-import { getSignalById } from "@/lib/mock-signals";
+import { getSignal } from "@/lib/signals";
 import { cn, formatPrice, formatTimeAgo } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
 
 export default async function SignalDetailPage({
   params,
@@ -11,7 +13,7 @@ export default async function SignalDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const signal = getSignalById(id);
+  const signal = await getSignal(id);
   if (!signal) notFound();
 
   const isLong = signal.direction === "LONG";
@@ -27,7 +29,6 @@ export default async function SignalDetailPage({
           ← Back to signals
         </Link>
 
-        {/* header */}
         <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <div
@@ -65,7 +66,6 @@ export default async function SignalDetailPage({
           </div>
         </div>
 
-        {/* levels */}
         <section className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-lg border border-base-700 bg-base-800/50 p-4">
             <div className="text-xs uppercase tracking-wider text-ink-400">Entry</div>
@@ -100,7 +100,6 @@ export default async function SignalDetailPage({
           <span className="capitalize">{signal.status}</span>
         </div>
 
-        {/* summary */}
         <section className="mb-10">
           <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-ink-400">
             Thesis
@@ -108,7 +107,6 @@ export default async function SignalDetailPage({
           <p className="text-base leading-relaxed text-ink-200">{signal.summary}</p>
         </section>
 
-        {/* factors detail */}
         <section>
           <h2 className="mb-4 text-sm font-medium uppercase tracking-wider text-ink-400">
             Factor breakdown

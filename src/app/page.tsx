@@ -1,15 +1,17 @@
 import { Header } from "@/components/Header";
 import { SignalCard } from "@/components/SignalCard";
-import { MOCK_SIGNALS } from "@/lib/mock-signals";
+import { getActiveSignals } from "@/lib/signals";
+import { isSupabaseConfigured } from "@/lib/supabase";
 
-export default function HomePage() {
-  const active = MOCK_SIGNALS.filter((s) => s.status === "active");
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const active = await getActiveSignals();
 
   return (
     <>
       <Header />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        {/* intro — short & specific, not generic hero */}
         <section className="mb-10 max-w-2xl">
           <h1 className="text-2xl font-semibold tracking-tight text-ink-100 sm:text-3xl">
             Active signals
@@ -23,34 +25,40 @@ export default function HomePage() {
           </p>
         </section>
 
-        {/* filter strip — simple */}
         <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
           <span className="rounded-full bg-base-700 px-3 py-1 font-medium text-ink-100">
             All
           </span>
-          <span className="rounded-full px-3 py-1 text-ink-400 hover:text-ink-200">
-            BTC
-          </span>
-          <span className="rounded-full px-3 py-1 text-ink-400 hover:text-ink-200">
-            Majors
-          </span>
-          <span className="ml-auto font-mono text-xs text-ink-400">
-            {active.length} active
+          <span className="rounded-full px-3 py-1 text-ink-400">BTC</span>
+          <span className="rounded-full px-3 py-1 text-ink-400">Majors</span>
+          <span className="ml-auto flex items-center gap-2 font-mono text-xs text-ink-400">
+            <span>{active.length} active</span>
+            {!isSupabaseConfigured && (
+              <span className="rounded bg-base-700 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-ink-300">
+                mock
+              </span>
+            )}
           </span>
         </div>
 
-        {/* signal grid */}
         <div className="grid gap-4 sm:grid-cols-2">
           {active.map((signal, i) => (
             <SignalCard key={signal.id} signal={signal} index={i} />
           ))}
         </div>
 
-        {/* footer note */}
+        {active.length === 0 && (
+          <p className="py-16 text-center text-ink-400">
+            Belum ada sinyal aktif.
+          </p>
+        )}
+
         <footer className="mt-16 border-t border-base-700 pt-8 text-center text-sm text-ink-400">
-          <p>rzzLAB · free public signals · data mock for MVP</p>
+          <p>rzzLAB · public signals</p>
           <p className="mt-1">
-            Full multi-factor engine & Supabase live data coming next.
+            {isSupabaseConfigured
+              ? "Data live dari Supabase"
+              : "Saat ini memakai mock data — hubungkan Supabase untuk live"}
           </p>
         </footer>
       </main>
