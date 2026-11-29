@@ -87,60 +87,153 @@ Public crypto trading signals — Bitcoin & top coins.
 
 ## Struktur web
 
-### Peta halaman
+### Peta halaman (URL)
 ```
 /                     → Feed sinyal aktif (kartu: entry, SL, TP1, live price, faktor)
 /signals/[id]         → Detail 1 sinyal (thesis, full factor breakdown, live vs entry)
 /method               → Penjelasan metodologi (20 faktor + cara baca sinyal)
 ```
 
-### Struktur folder (repo)
+### Tree repo lengkap
 ```
-src/
-  app/
-    page.tsx                 # Home — list active signals
-    layout.tsx               # Shell, font, global
-    globals.css
-    method/page.tsx          # Metodologi
-    signals/[id]/page.tsx   # Detail sinyal
-  components/
-    Header.tsx
-    SignalCard.tsx           # Kartu feed + live price
-    FactorBadge.tsx
-    SmoothScroll.tsx         # Lenis
-  lib/
-    types.ts                 # Signal, Factor, LivePrice
-    signals.ts               # Supabase + mock
-    supabase.ts
-    mock-signals.ts
-    binance.ts               # Harga utama
-    coingecko.ts             # Fallback harga
-    prices.ts                # Unified Binance → CoinGecko
-    utils.ts
-supabase/
-  schema.sql
-  seed.sql
-  insert-signal.sql
+rzzlab/
+├── .env.example              # Contoh env (Supabase, CoinGecko, Binance)
+├── .gitignore
+├── README.md                 # Dokumentasi ini
+├── package.json              # Dependensi & script npm
+├── next.config.ts            # Konfigurasi Next.js
+├── tsconfig.json             # TypeScript + alias @/ → src/
+├── postcss.config.mjs
+├── tailwind.config.ts        # Tema dark, warna signal-long/short
+├── src/
+│   ├── app/                  # App Router = halaman & URL
+│   ├── components/           # UI reusable
+│   └── lib/                  # Logika data, API, tipe
+└── supabase/                 # SQL schema/seed (dijalankan di dashboard)
 ```
 
-### Alur data
+### Root — konfigurasi
+| File | Fungsi |
+|------|--------|
+| `package.json` | Dependensi & script (`dev`, `build`, `start`) |
+| `next.config.ts` | Konfigurasi Next.js |
+| `tsconfig.json` | TypeScript; path `@/` mengarah ke `src/` |
+| `tailwind.config.ts` | Warna base, signal-long/short, font |
+| `postcss.config.mjs` | Pipeline CSS (Tailwind) |
+| `.env.example` | Template env: Supabase, CoinGecko, Binance |
+| `.gitignore` | Abaikan `node_modules`, `.env.local`, build output |
+| `README.md` | Metodologi, strategi, struktur, stack |
+
+### `src/app/` — halaman (routing)
+Nama folder = URL. Ini lapisan yang user lihat.
+
 ```
-[Supabase signals] ──┐
-                     ├──► getActiveSignals() / getSignal()
-[mock-signals] ──────┘              │
-                                    ▼
-                           UI (card / detail)
-                                    │
-[Binance ticker] ──┐                │
-                   ├──► getLivePrices() ──► harga + %24h + vs entry
-[CoinGecko] ───────┘
+src/app/
+├── layout.tsx              → kerangka semua halaman (HTML, font, global shell)
+├── globals.css             → style global + utility Tailwind
+├── page.tsx                → URL /           — feed sinyal aktif
+├── method/
+│   └── page.tsx            → URL /method     — metodologi
+└── signals/
+    └── [id]/
+        └── page.tsx        → URL /signals/:id — detail satu sinyal
 ```
+
+| File | Peran |
+|------|--------|
+| `layout.tsx` | Dipakai semua route. Metadata, import CSS, bungkus children (+ SmoothScroll). |
+| `globals.css` | Reset ringan, warna base, tipografi. |
+| `page.tsx` (home) | Server: `getActiveSignals()` + `getLivePrices()` → grid `SignalCard`. |
+| `method/page.tsx` | Penjelasan cara baca sinyal / 20 faktor (selaras README). |
+| `signals/[id]/page.tsx` | Dynamic route: `getSignal(id)` + harga live → thesis, SL/TP, breakdown faktor. |
+
+`[id]` = segmen dinamis. Contoh: `/signals/btc-long-001` → `params.id = "btc-long-001"`.
+
+### `src/components/` — UI reusable
+Hanya tampilan; logika bisnis ada di `lib/`.
+
+```
+src/components/
+├── Header.tsx           → navigasi (logo, link Signals / Method)
+├── SignalCard.tsx       → kartu feed: entry, SL, TP, live price, badge faktor
+├── FactorBadge.tsx      → chip bias bullish / bearish / neutral
+└── SmoothScroll.tsx     → init Lenis (smooth scroll)
+```
+
+| Komponen | Keterangan |
+|----------|------------|
+| `Header` | Link antar halaman |
+| `SignalCard` | Client component (Motion); props: `signal`, `live?`, `index` |
+| `FactorBadge` | Warna sesuai bias faktor |
+| `SmoothScroll` | Lenis di root layout |
+
+### `src/lib/` — logika & data
+```
+src/lib/
+├── types.ts             → Signal, Factor, LivePrice, Direction, FactorKey
+├── utils.ts             → cn(), formatPrice(), formatTimeAgo()
+├── signals.ts           → getActiveSignals(), getSignal() — Supabase atau mock
+├── supabase.ts          → client Supabase, mapRowToSignal, isSupabaseConfigured
+├── mock-signals.ts      → data contoh jika DB belum terhubung
+├── binance.ts           → harga spot Binance (sumber utama)
+├── coingecko.ts         → harga CoinGecko (fallback)
+└── prices.ts            → getLivePrices() = Binance dulu, gap diisi CoinGecko
+```
+
+| File | Peran |
+|------|--------|
+| `types.ts` | Kontrak data TypeScript |
+| `signals.ts` | Satu pintu ambil sinyal; fallback mock otomatis |
+| `supabase.ts` | `createClient` + mapper baris DB → `Signal` |
+| `mock-signals.ts` | Array sinyal demo (BTC, ETH, SOL, BNB, …) |
+| `binance.ts` | `GET /api/v3/ticker/24hr` untuk pair `*USDT` |
+| `coingecko.ts` | Fallback + map symbol → coin id |
+| `prices.ts` | API tunggal yang dipanggil halaman |
+| `utils.ts` | Format angka & waktu untuk UI |
+
+### `supabase/` — database (bukan runtime Next)
+Dijalankan manual di **SQL Editor** Supabase dashboard.
+
+```
+supabase/
+├── schema.sql           → CREATE TABLE signals + index + RLS public SELECT
+├── seed.sql             → data awal contoh
+└── insert-signal.sql    → template INSERT sinyal baru
+```
+
+### Alur data (runtime)
+```
+[Supabase table: signals] ──┐
+                            ├──► getActiveSignals() / getSignal()
+[mock-signals.ts] ──────────┘              │
+                                           ▼
+                                  UI (card / detail)
+                                           ▲
+[Binance ticker 24hr] ──┐                  │
+                        ├──► getLivePrices() ──► price + %24h + vs entry
+[CoinGecko simple/price]┘
+```
+
+**Home `/`:**
+1. `getActiveSignals()`  
+2. `getLivePrices(symbols)`  
+3. Render `SignalCard` per sinyal  
+
+**Detail `/signals/[id]`:**
+1. `getSignal(id)`  
+2. `getLivePrices([symbol])`  
+3. Tampil entry / SL / TP / thesis / faktor / % vs entry  
 
 ### Prinsip UI (anti template AI)
 - Dark trading-desk, tipografi tegas, data-dense
 - Hierarki jelas: **Entry > SL > TP**, baru thesis & faktor
 - Bukan hero generik + features + pricing + CTA panjang
 - Animasi halus (GSAP / Motion / Lenis), bukan dekorasi berlebihan
+
+### Belum ada di repo (sengaja / roadmap)
+- `src/app/api/` — belum perlu; fetch server-side di page
+- Admin UI — input sinyal masih lewat SQL (`insert-signal.sql`)
+- Auth pages — MVP publik tanpa login
 
 ---
 
@@ -172,6 +265,11 @@ npm install
 cp .env.example .env.local
 npm run dev
 ```
+
+## Setup singkat production
+1. Connect GitHub repo `rzzroza/rzzlab` ke Vercel project **rzzlab**
+2. (Opsional) Supabase: jalankan `schema.sql` + `seed.sql`, isi 2 env di Vercel, redeploy
+3. Domain: `rzzlab.xyz` + `www` sudah di-attach ke project
 
 ## Disclaimer
 Sinyal bersifat informatif / edukatif. Bukan saran investasi. Trading crypto berisiko tinggi; selalu kelola risiko sendiri.
