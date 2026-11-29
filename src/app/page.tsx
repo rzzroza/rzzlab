@@ -1,5 +1,6 @@
 import { Header } from "@/components/Header";
 import { SignalCard } from "@/components/SignalCard";
+import { getLivePrices } from "@/lib/coingecko";
 import { getActiveSignals } from "@/lib/signals";
 import { isSupabaseConfigured } from "@/lib/supabase";
 
@@ -7,6 +8,8 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const active = await getActiveSignals();
+  const prices = await getLivePrices(active.map((s) => s.symbol));
+  const hasLive = Object.keys(prices).length > 0;
 
   return (
     <>
@@ -33,9 +36,14 @@ export default async function HomePage() {
           <span className="rounded-full px-3 py-1 text-ink-400">Majors</span>
           <span className="ml-auto flex items-center gap-2 font-mono text-xs text-ink-400">
             <span>{active.length} active</span>
+            {hasLive && (
+              <span className="rounded bg-signal-long/15 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-signal-long">
+                live price
+              </span>
+            )}
             {!isSupabaseConfigured && (
               <span className="rounded bg-base-700 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-ink-300">
-                mock
+                mock signals
               </span>
             )}
           </span>
@@ -43,7 +51,12 @@ export default async function HomePage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           {active.map((signal, i) => (
-            <SignalCard key={signal.id} signal={signal} index={i} />
+            <SignalCard
+              key={signal.id}
+              signal={signal}
+              index={i}
+              live={prices[signal.symbol.toUpperCase()] ?? null}
+            />
           ))}
         </div>
 
@@ -56,9 +69,8 @@ export default async function HomePage() {
         <footer className="mt-16 border-t border-base-700 pt-8 text-center text-sm text-ink-400">
           <p>rzzLAB · public signals</p>
           <p className="mt-1">
-            {isSupabaseConfigured
-              ? "Data live dari Supabase"
-              : "Saat ini memakai mock data — hubungkan Supabase untuk live"}
+            Harga: CoinGecko
+            {isSupabaseConfigured ? " · Sinyal: Supabase" : " · Sinyal: mock"}
           </p>
         </footer>
       </main>

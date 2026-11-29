@@ -2,12 +2,24 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Signal } from "@/lib/types";
+import type { LivePrice, Signal } from "@/lib/types";
 import { cn, formatPrice, formatTimeAgo } from "@/lib/utils";
 import { FactorBadge } from "./FactorBadge";
 
-export function SignalCard({ signal, index }: { signal: Signal; index: number }) {
+export function SignalCard({
+  signal,
+  index,
+  live,
+}: {
+  signal: Signal;
+  index: number;
+  live?: LivePrice | null;
+}) {
   const isLong = signal.direction === "LONG";
+  const vsEntry =
+    live && signal.entry
+      ? ((live.price - signal.entry) / signal.entry) * 100
+      : null;
 
   return (
     <motion.article
@@ -51,12 +63,34 @@ export function SignalCard({ signal, index }: { signal: Signal; index: number })
           </div>
 
           <div className="text-right">
-            <div className="font-mono text-xs text-ink-400">
-              {formatTimeAgo(signal.createdAt)}
-            </div>
-            <div className="mt-1 font-mono text-sm text-ink-200">
-              {signal.confidence}% conf
-            </div>
+            {live ? (
+              <>
+                <div className="font-mono text-sm font-medium text-ink-100">
+                  ${formatPrice(live.price)}
+                </div>
+                <div
+                  className={cn(
+                    "mt-0.5 font-mono text-xs",
+                    live.change24h != null && live.change24h >= 0
+                      ? "text-signal-long"
+                      : "text-signal-short"
+                  )}
+                >
+                  {live.change24h != null
+                    ? `${live.change24h >= 0 ? "+" : ""}${live.change24h.toFixed(2)}% 24h`
+                    : "live"}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="font-mono text-xs text-ink-400">
+                  {formatTimeAgo(signal.createdAt)}
+                </div>
+                <div className="mt-1 font-mono text-sm text-ink-200">
+                  {signal.confidence}% conf
+                </div>
+              </>
+            )}
           </div>
         </div>
 
@@ -88,6 +122,23 @@ export function SignalCard({ signal, index }: { signal: Signal; index: number })
           </div>
         </div>
 
+        {vsEntry != null && (
+          <div className="mb-3 flex items-center justify-between text-xs">
+            <span className="text-ink-400">vs entry</span>
+            <span
+              className={cn(
+                "font-mono font-medium",
+                (isLong && vsEntry >= 0) || (!isLong && vsEntry <= 0)
+                  ? "text-signal-long"
+                  : "text-signal-short"
+              )}
+            >
+              {vsEntry >= 0 ? "+" : ""}
+              {vsEntry.toFixed(2)}%
+            </span>
+          </div>
+        )}
+
         {/* summary */}
         <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-ink-300">
           {signal.summary}
@@ -108,7 +159,9 @@ export function SignalCard({ signal, index }: { signal: Signal; index: number })
         {/* footer meta */}
         <div className="mt-4 flex items-center justify-between border-t border-base-700/80 pt-3 text-xs text-ink-400">
           <span className="font-mono">{signal.timeframe}</span>
-          <span className="font-mono">R:R {signal.riskReward.toFixed(1)}</span>
+          <span className="font-mono">
+            {signal.confidence}% · R:R {signal.riskReward.toFixed(1)}
+          </span>
         </div>
       </Link>
     </motion.article>

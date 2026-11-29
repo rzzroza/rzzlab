@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
 import { FactorBadge } from "@/components/FactorBadge";
+import { getLivePrices } from "@/lib/coingecko";
 import { getSignal } from "@/lib/signals";
 import { cn, formatPrice, formatTimeAgo } from "@/lib/utils";
 
@@ -16,7 +17,13 @@ export default async function SignalDetailPage({
   const signal = await getSignal(id);
   if (!signal) notFound();
 
+  const prices = await getLivePrices([signal.symbol]);
+  const live = prices[signal.symbol.toUpperCase()];
   const isLong = signal.direction === "LONG";
+  const vsEntry =
+    live && signal.entry
+      ? ((live.price - signal.entry) / signal.entry) * 100
+      : null;
 
   return (
     <>
@@ -60,13 +67,60 @@ export default async function SignalDetailPage({
               <p className="text-ink-300">{signal.name}</p>
             </div>
           </div>
-          <div className="text-right font-mono text-sm text-ink-400">
-            <div>{formatTimeAgo(signal.createdAt)}</div>
-            <div className="mt-1 text-ink-200">{signal.confidence}% confidence</div>
+          <div className="text-right font-mono text-sm">
+            {live ? (
+              <>
+                <div className="text-lg font-medium text-ink-100">
+                  ${formatPrice(live.price)}
+                </div>
+                <div
+                  className={cn(
+                    "mt-0.5",
+                    live.change24h != null && live.change24h >= 0
+                      ? "text-signal-long"
+                      : "text-signal-short"
+                  )}
+                >
+                  {live.change24h != null
+                    ? `${live.change24h >= 0 ? "+" : ""}${live.change24h.toFixed(2)}% 24h`
+                    : "CoinGecko"}
+                </div>
+                {vsEntry != null && (
+                  <div
+                    className={cn(
+                      "mt-1 text-xs",
+                      (isLong && vsEntry >= 0) || (!isLong && vsEntry <= 0)
+                        ? "text-signal-long"
+                        : "text-signal-short"
+                    )}
+                  >
+                    {vsEntry >= 0 ? "+" : ""}
+                    {vsEntry.toFixed(2)}% vs entry
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="text-ink-400">{formatTimeAgo(signal.createdAt)}</div>
+                <div className="mt-1 text-ink-200">
+                  {signal.confidence}% confidence
+                </div>
+              </>
+            )}
           </div>
         </div>
 
         <section className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {live && (
+            <div className="rounded-lg border border-accent/30 bg-accent/5 p-4 sm:col-span-1">
+              <div className="text-xs uppercase tracking-wider text-ink-400">
+                Live
+              </div>
+              <div className="mt-1 font-mono text-lg font-medium text-ink-100">
+                {formatPrice(live.price)}
+              </div>
+            </div>
+          )}
           <div className="rounded-lg border border-base-700 bg-base-800/50 p-4">
             <div className="text-xs uppercase tracking-wider text-ink-400">Entry</div>
             <div className="mt-1 font-mono text-lg font-medium">
@@ -94,10 +148,11 @@ export default async function SignalDetailPage({
           ))}
         </section>
 
-        <div className="mb-8 flex gap-6 font-mono text-sm text-ink-300">
+        <div className="mb-8 flex flex-wrap gap-6 font-mono text-sm text-ink-300">
           <span>TF {signal.timeframe}</span>
           <span>R:R {signal.riskReward.toFixed(1)}</span>
           <span className="capitalize">{signal.status}</span>
+          <span>{signal.confidence}% conf</span>
         </div>
 
         <section className="mb-10">
@@ -133,8 +188,9 @@ export default async function SignalDetailPage({
 
         <div className="mt-12 rounded-lg border border-base-700 bg-base-800/30 p-4 text-sm text-ink-400">
           <strong className="text-ink-300">Disclaimer:</strong> Ini bukan saran
-          investasi. Sinyal bersifat edukatif / informatif. Trading crypto
-          berisiko tinggi. Selalu gunakan risk management sendiri.
+          investasi. Sinyal bersifat edukatif / informatif. Harga live dari
+          CoinGecko. Trading crypto berisiko tinggi. Selalu gunakan risk
+          management sendiri.
         </div>
       </main>
     </>

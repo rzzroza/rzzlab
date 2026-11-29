@@ -34,3 +34,10 @@ export interface Signal {
   factors: Factor[];
   summary: string;
 }
+
+export interface LivePrice {
+  symbol: string;
+  price: number;
+  change24h: number | null;
+  updatedAt: string;
+}
