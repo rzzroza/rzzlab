@@ -1,6 +1,6 @@
 # rzzLAB
 
-Public crypto trading signals — Bitcoin & top coins.
+Public crypto trading signals — Bitcoin & top ~250 crypto.
 
 **Entry · SL · TP** berdasarkan analisis multi-faktor wajib + harga live.
 
@@ -10,17 +10,17 @@ Public crypto trading signals — Bitcoin & top coins.
 
 ## Keputusan produk (tetap — jangan dibelokkan saat garap)
 
-Bag ini mengunci arah supaya pembaca web dan yang mengerjakan kode **tidak salah paham**.
+Dikunci dari konfirmasi pemilik: **1B · 2A · 3B · 4A · 5A** + **anti-ai-website skill**.
 
-| Topik | Keputusan |
-|-------|-----------|
-| **Cakupan aset** | **MVP:** majors dulu (BTC, ETH, SOL, BNB + alt yang memang ada sinyalnya). **Target jangka panjang:** perluas ke ~top 250 crypto di feed, bertahap. Jangan paksa 250 pair kosong di MVP. |
-| **Akses / login** | **100% publik.** Siapa saja bisa lihat sinyal tanpa akun. Tidak ada area member di MVP. Auth/member hanya jika diputuskan ulang nanti — bukan default. |
-| **Siapa input sinyal** | **Manual oleh operator** (SQL `insert-signal.sql` atau admin sederhana nanti). Bukan fully auto entry dari bot di MVP. Arah “full multi-factor” = **setiap sinyal wajib diisi dengan kerangka 20 faktor**, bukan berarti mesin trading otomatis tanpa review. Semi-otomatis (bantuan data) boleh ditambah kemudian, tetap free-tier aware. |
-| **Halaman `/method`** | **Wajib selaras README:** ringkas cara baca sinyal di atas + **daftar 20 faktor** (bukan versi lain yang bertentangan). User web dan dev baca sumber kebenaran yang sama. |
-| **Strategi bisnis** | **Tidak jadi fokus README/produk teknis.** Tidak ada janji monetisasi, membership berbayar, atau alert premium di dokumen ini. Fokus: sinyal publik, jelas, multi-faktor, 0 budget. |
-| **Budget** | **Rp 0** — Vercel free, Supabase free, API publik Binance/CoinGecko. |
-| **Design** | Jelas, simpel, modern, profesional, **anti template AI**. |
+| # | Topik | Keputusan |
+|---|--------|-----------|
+| **1B** | **Cakupan aset** | Target feed **top ~250 crypto** (bukan majors-only). Struktur data, mapping symbol, dan UI disiapkan untuk skala itu dari awal. Konten sinyal bisa terisi bertahap, tapi arsitektur **bukan** “hanya 4 koin”. |
+| **2A** | **Akses / login** | **MVP 100% publik.** Siapa saja lihat tanpa akun. Tidak ada area member di scope ini. |
+| **3B** | **Input sinyal** | **Semi-otomatis dari data** (free-tier aware): pipeline/data membantu menyusun kandidat + faktor; tetap dalam batas API gratis. Bukan pure manual-only, bukan black-box bot tanpa kerangka 20 faktor. |
+| **4A** | **Halaman `/method`** | **Mirror penuh 20 faktor** seperti di README (bukan versi dipotong). Sumber kebenaran sama antara docs dan UI. |
+| **5A** | **Strategi bisnis** | **Tidak dicantumkan** di README/produk teknis. Tidak ada section monetisasi, membership berbayar, atau alert premium. |
+| — | **Budget** | **Rp 0** — Vercel free, Supabase free, API publik Binance/CoinGecko. |
+| — | **Design** | Wajib **anti-ai-website skill**: human-crafted, tidak terlihat template AI generik. Jelas, simpel, modern, profesional, data-dense trading desk — bukan hero generik + features + pricing + CTA. |
 
 Kalau suatu fitur bertentangan dengan tabel di atas, **tabel ini yang menang** sampai README diubah sengaja.
 
@@ -60,6 +60,7 @@ Kalau suatu fitur bertentangan dengan tabel di atas, **tabel ini yang menang** s
 - Setiap sinyal menyimpan **breakdown faktor** (bias + note + weight).
 - Faktor yang tidak material untuk setup tersebut boleh ditandai **neutral** dengan alasan singkat — bukan diabaikan diam-diam.
 - Entry / SL / TP harus konsisten dengan bobot faktor yang dominan (bukan chart-only).
+- Semi-otomatis (3B): data/API boleh mengisi kandidat & metrik; keputusan publish tetap menghormati 20 faktor.
 
 ---
 
@@ -68,39 +69,42 @@ Kalau suatu fitur bertentangan dengan tabel di atas, **tabel ini yang menang** s
 ### Tujuan produk
 | Target | Keterangan |
 |--------|------------|
-| Publik | Siapa saja bisa lihat sinyal (tanpa login) — lihat **Keputusan produk** |
-| Fokus aset | MVP majors → jangka panjang ~250 pair (bertahap) |
+| Publik | 100% tanpa login (2A) |
+| Fokus aset | **Top ~250 crypto** di arsitektur feed (1B) |
 | Output sinyal | **Entry · Stop Loss · Take Profit** (bisa multi-TP) |
 | Metodologi | Wajib 20 faktor + teknikal / orderflow sebagai konfirmasi |
-| Transparansi | Breakdown faktor, confidence, R:R, timeframe di setiap sinyal |
-| Harga live | Entry vs pasar real-time (Binance → CoinGecko) |
-| Budget | **Rp 0** — free tier only |
-| Design | Jelas, simpel, modern, profesional, **anti template AI** |
+| Input | Semi-otomatis dari data, free-tier (3B) |
+| Transparansi | Breakdown faktor, confidence, R:R, timeframe |
+| Harga live | Entry vs pasar (Binance → CoinGecko) |
+| Budget | **Rp 0** |
+| Design | **anti-ai-website skill** — bukan template AI |
+| Bisnis di README | Tidak ada (5A) |
 
 ### Target kualitas sinyal
 - Tidak ada sinyal “entry only dari chart” tanpa konteks 20 faktor.
-- Confidence score mencerminkan seberapa banyak faktor yang align.
-- Status siklus: `active` → `hit_tp` / `hit_sl` / `expired`.
-- Disclaimer selalu terlihat (bukan saran keuangan).
+- Confidence mencerminkan alignment faktor.
+- Status: `active` → `hit_tp` / `hit_sl` / `expired`.
+- Disclaimer selalu terlihat.
 
 ### Target teknis / infrastruktur
 | Layer | Target |
 |-------|--------|
 | Frontend | Next.js 15 App Router, TypeScript, Tailwind |
-| Animasi | GSAP, Motion, Lenis (smooth, tidak berlebihan) |
+| Design system | anti-ai-website (human, sharp, data-dense) |
+| Animasi | GSAP, Motion, Lenis |
 | Data sinyal | Supabase (RLS public read) + fallback mock |
-| Input sinyal | Manual operator (SQL / admin nanti) |
-| Harga | Binance public (utama), CoinGecko (fallback) |
+| Input / pipeline | Semi-otomatis + free-tier APIs |
+| Harga | Binance (utama), CoinGecko (fallback) |
 | Hosting | Vercel |
-| Domain | rzzlab.xyz (+ www redirect) |
+| Domain | rzzlab.xyz (+ www) |
 | Deploy | Git push → production |
 
-### Roadmap arah (bukan janji fitur)
-1. **MVP (sekarang)** — feed sinyal + detail + live price + mock/Supabase  
-2. **Data** — schema faktor lebih lengkap (20 keys), seed realistis  
-3. **Ops** — input sinyal (SQL template → form admin sederhana)  
-4. **Scale aset** — mapping lebih banyak symbol menuju top 250  
-5. **Opsional nanti** — filter pair, riwayat closed signals (tetap publik & free-tier aware)
+### Roadmap arah
+1. **MVP** — feed + detail + live price + mock/Supabase, UI anti-AI  
+2. **Data** — schema 20 faktor, seed, mapping symbol menuju top 250  
+3. **Pipeline semi-otomatis** — kandidat sinyal dari data publik (rate-limit safe)  
+4. **`/method`** — mirror penuh 20 faktor (4A)  
+5. **Opsional** — filter pair, riwayat closed (tetap publik, tanpa paywall)
 
 ---
 
@@ -108,169 +112,100 @@ Kalau suatu fitur bertentangan dengan tabel di atas, **tabel ini yang menang** s
 
 ### Peta halaman (URL)
 ```
-/                     → Feed sinyal aktif (kartu: entry, SL, TP1, live price, faktor)
-/signals/[id]         → Detail 1 sinyal (thesis, full factor breakdown, live vs entry)
-/method               → Metodologi: cara baca + 20 faktor (mirror keputusan README)
+/                     → Feed sinyal aktif (siap skala banyak symbol)
+/signals/[id]         → Detail sinyal + full factor breakdown
+/method               → Mirror penuh 20 faktor (sama dengan README)
 ```
 
 ### Tree repo lengkap
 ```
 rzzlab/
-├── .env.example              # Contoh env (Supabase, CoinGecko, Binance)
+├── .env.example
 ├── .gitignore
-├── README.md                 # Dokumentasi ini — sumber kebenaran arah produk
-├── package.json              # Dependensi & script npm
-├── next.config.ts            # Konfigurasi Next.js
-├── tsconfig.json             # TypeScript + alias @/ → src/
+├── README.md                 # Sumber kebenaran arah produk
+├── package.json
+├── next.config.ts
+├── tsconfig.json
 ├── postcss.config.mjs
-├── tailwind.config.ts        # Tema dark, warna signal-long/short
+├── tailwind.config.ts
 ├── src/
-│   ├── app/                  # App Router = halaman & URL
-│   ├── components/           # UI reusable
-│   └── lib/                  # Logika data, API, tipe
-└── supabase/                 # SQL schema/seed (dijalankan di dashboard)
+│   ├── app/
+│   ├── components/
+│   └── lib/
+└── supabase/
 ```
 
 ### Root — konfigurasi
 | File | Fungsi |
 |------|--------|
-| `package.json` | Dependensi & script (`dev`, `build`, `start`) |
-| `next.config.ts` | Konfigurasi Next.js |
-| `tsconfig.json` | TypeScript; path `@/` mengarah ke `src/` |
-| `tailwind.config.ts` | Warna base, signal-long/short, font |
-| `postcss.config.mjs` | Pipeline CSS (Tailwind) |
-| `.env.example` | Template env: Supabase, CoinGecko, Binance |
-| `.gitignore` | Abaikan `node_modules`, `.env.local`, build output |
-| `README.md` | Metodologi, keputusan produk, strategi, struktur, stack |
+| `package.json` | Dependensi & script |
+| `next.config.ts` | Next.js |
+| `tsconfig.json` | TS + alias `@/` → `src/` |
+| `tailwind.config.ts` | Tema dark, signal-long/short |
+| `postcss.config.mjs` | Tailwind pipeline |
+| `.env.example` | Supabase, CoinGecko, Binance |
+| `.gitignore` | node_modules, .env.local, build |
+| `README.md` | Keputusan, 20 faktor, struktur, stack |
 
-### `src/app/` — halaman (routing)
-Nama folder = URL. Ini lapisan yang user lihat.
-
+### `src/app/` — halaman
 ```
 src/app/
-├── layout.tsx              → kerangka semua halaman (HTML, font, global shell)
-├── globals.css             → style global + utility Tailwind
-├── page.tsx                → URL /           — feed sinyal aktif
-├── method/
-│   └── page.tsx            → URL /method     — metodologi (20 faktor)
-└── signals/
-    └── [id]/
-        └── page.tsx        → URL /signals/:id — detail satu sinyal
+├── layout.tsx
+├── globals.css
+├── page.tsx                 → /
+├── method/page.tsx          → /method  (4A: full 20 faktor)
+└── signals/[id]/page.tsx   → /signals/:id
 ```
 
-| File | Peran |
-|------|--------|
-| `layout.tsx` | Dipakai semua route. Metadata, import CSS, bungkus children (+ SmoothScroll). |
-| `globals.css` | Reset ringan, warna base, tipografi. |
-| `page.tsx` (home) | Server: `getActiveSignals()` + `getLivePrices()` → grid `SignalCard`. |
-| `method/page.tsx` | Cara baca sinyal + 20 faktor — **harus selaras** bagian Keputusan & 20 Faktor di README. |
-| `signals/[id]/page.tsx` | Dynamic route: `getSignal(id)` + harga live → thesis, SL/TP, breakdown faktor. |
-
-`[id]` = segmen dinamis. Contoh: `/signals/btc-long-001` → `params.id = "btc-long-001"`.
-
-### `src/components/` — UI reusable
-Hanya tampilan; logika bisnis ada di `lib/`.
-
+### `src/components/`
 ```
-src/components/
-├── Header.tsx           → navigasi (logo, link Signals / Method)
-├── SignalCard.tsx       → kartu feed: entry, SL, TP, live price, badge faktor
-├── FactorBadge.tsx      → chip bias bullish / bearish / neutral
-└── SmoothScroll.tsx     → init Lenis (smooth scroll)
+Header.tsx | SignalCard.tsx | FactorBadge.tsx | SmoothScroll.tsx
 ```
 
-| Komponen | Keterangan |
-|----------|------------|
-| `Header` | Link antar halaman |
-| `SignalCard` | Client component (Motion); props: `signal`, `live?`, `index` |
-| `FactorBadge` | Warna sesuai bias faktor |
-| `SmoothScroll` | Lenis di root layout |
-
-### `src/lib/` — logika & data
+### `src/lib/`
 ```
-src/lib/
-├── types.ts             → Signal, Factor, LivePrice, Direction, FactorKey
-├── utils.ts             → cn(), formatPrice(), formatTimeAgo()
-├── signals.ts           → getActiveSignals(), getSignal() — Supabase atau mock
-├── supabase.ts          → client Supabase, mapRowToSignal, isSupabaseConfigured
-├── mock-signals.ts      → data contoh jika DB belum terhubung
-├── binance.ts           → harga spot Binance (sumber utama)
-├── coingecko.ts         → harga CoinGecko (fallback)
-└── prices.ts            → getLivePrices() = Binance dulu, gap diisi CoinGecko
+types.ts | utils.ts | signals.ts | supabase.ts | mock-signals.ts
+binance.ts | coingecko.ts | prices.ts
 ```
 
-| File | Peran |
-|------|--------|
-| `types.ts` | Kontrak data TypeScript |
-| `signals.ts` | Satu pintu ambil sinyal; fallback mock otomatis |
-| `supabase.ts` | `createClient` + mapper baris DB → `Signal` |
-| `mock-signals.ts` | Array sinyal demo (BTC, ETH, SOL, BNB, …) |
-| `binance.ts` | `GET /api/v3/ticker/24hr` untuk pair `*USDT` |
-| `coingecko.ts` | Fallback + map symbol → coin id |
-| `prices.ts` | API tunggal yang dipanggil halaman |
-| `utils.ts` | Format angka & waktu untuk UI |
-
-### `supabase/` — database (bukan runtime Next)
-Dijalankan manual di **SQL Editor** Supabase dashboard.
-
+### `supabase/`
 ```
-supabase/
-├── schema.sql           → CREATE TABLE signals + index + RLS public SELECT
-├── seed.sql             → data awal contoh
-└── insert-signal.sql    → template INSERT sinyal baru (input operator)
+schema.sql | seed.sql | insert-signal.sql
 ```
 
-### Alur data (runtime)
+### Alur data
 ```
-[Supabase table: signals] ──┐
-                            ├──► getActiveSignals() / getSignal()
-[mock-signals.ts] ──────────┘              │
-                                           ▼
-                                  UI (card / detail)
-                                           ▲
-[Binance ticker 24hr] ──┐                  │
-                        ├──► getLivePrices() ──► price + %24h + vs entry
-[CoinGecko simple/price]┘
+[Supabase / mock] → getActiveSignals / getSignal → UI
+[Binance → CoinGecko] → getLivePrices → harga + vs entry
+[Pipeline data semi-auto] → kandidat + metrik faktor (3B, free-tier)
 ```
 
-**Home `/`:**
-1. `getActiveSignals()`  
-2. `getLivePrices(symbols)`  
-3. Render `SignalCard` per sinyal  
-
-**Detail `/signals/[id]`:**
-1. `getSignal(id)`  
-2. `getLivePrices([symbol])`  
-3. Tampil entry / SL / TP / thesis / faktor / % vs entry  
-
-### Prinsip UI (anti template AI)
+### Prinsip UI (anti-ai-website skill)
 - Dark trading-desk, tipografi tegas, data-dense
-- Hierarki jelas: **Entry > SL > TP**, baru thesis & faktor
-- Bukan hero generik + features + pricing + CTA panjang
-- Animasi halus (GSAP / Motion / Lenis), bukan dekorasi berlebihan
+- Hierarki: **Entry > SL > TP**, lalu thesis & faktor
+- Dilarang: hero generik, gradient ungu klise, Inter default stack, “features + pricing + CTA” template
+- Animasi GSAP / Motion / Lenis — halus, fungsional
 
-### Belum ada di repo (sengaja, selaras keputusan produk)
-- `src/app/api/` — belum perlu; fetch server-side di page
-- Admin UI — input masih SQL; form admin = roadmap ops
-- Auth / member pages — **tidak** di MVP (publik full)
+### Di luar scope (sengaja)
+- Auth / member (bertentangan 2A)
+- Paywall / monetisasi di docs (5A)
+- Bot entry tanpa kerangka 20 faktor
 
 ---
 
 ## Stack
 - Next.js 15 + Tailwind
 - GSAP + Motion + Lenis
-- Supabase (penyimpanan sinyal)
-- **Binance** public API (harga live utama)
-- CoinGecko (fallback harga)
-- Vercel + domain **rzzlab.xyz**
+- Supabase
+- Binance (harga utama) + CoinGecko (fallback)
+- Vercel + **rzzlab.xyz**
+- Design: **anti-ai-website skill**
 
 ## Live prices
-1. **Binance** spot `*/USDT` — tanpa API key, cache ~15s
-2. **CoinGecko** — jika Binance gagal / pair tidak tersedia
+1. Binance spot `*/USDT` — cache ~15s  
+2. CoinGecko — fallback  
 
-Footer menampilkan sumber harga yang dipakai.
-
-Opsional env:
+Env opsional:
 ```
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
@@ -285,10 +220,10 @@ cp .env.example .env.local
 npm run dev
 ```
 
-## Setup singkat production
-1. Connect GitHub repo `rzzroza/rzzlab` ke Vercel project **rzzlab**
-2. (Opsional) Supabase: jalankan `schema.sql` + `seed.sql`, isi 2 env di Vercel, redeploy
-3. Domain: `rzzlab.xyz` + `www` sudah di-attach ke project
+## Setup production
+1. Connect `rzzroza/rzzlab` → Vercel **rzzlab**
+2. Supabase: `schema.sql` + `seed.sql` + env, redeploy
+3. Domain `rzzlab.xyz` / `www`
 
 ## Disclaimer
-Sinyal bersifat informatif / edukatif. Bukan saran investasi. Trading crypto berisiko tinggi; selalu kelola risiko sendiri.
+Sinyal informatif / edukatif. Bukan saran investasi. Trading crypto berisiko tinggi.
