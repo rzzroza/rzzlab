@@ -1,17 +1,10 @@
 /**
- * CoinGecko free API — no key required for basic endpoints.
- * Rate limit ~10–30 req/min on free tier. We cache 60s server-side.
- * Optional: set COINGECKO_API_KEY for higher limits (Demo/Pro).
+ * CoinGecko free API — fallback when Binance is unavailable.
+ * Optional: COINGECKO_API_KEY for higher limits.
  */
 
-export interface LivePrice {
-  symbol: string;
-  price: number;
-  change24h: number | null;
-  updatedAt: string;
-}
+import type { LivePrice } from "./types";
 
-/** Map trading symbol → CoinGecko coin id */
 const SYMBOL_TO_ID: Record<string, string> = {
   BTC: "bitcoin",
   ETH: "ethereum",
@@ -50,7 +43,6 @@ const ID_TO_SYMBOL = Object.fromEntries(
 ) as Record<string, string>;
 
 function apiBase(): string {
-  // Pro/Demo base if key present; free public otherwise
   return process.env.COINGECKO_API_KEY
     ? "https://pro-api.coingecko.com/api/v3"
     : "https://api.coingecko.com/api/v3";
@@ -63,10 +55,6 @@ function headers(): HeadersInit {
   return h;
 }
 
-/**
- * Fetch live USD prices for a list of symbols (e.g. ["BTC","ETH"]).
- * Unknown symbols are skipped. Failures return empty map (UI still works).
- */
 export async function getLivePrices(
   symbols: string[]
 ): Promise<Record<string, LivePrice>> {
@@ -86,7 +74,7 @@ export async function getLivePrices(
   try {
     const res = await fetch(url, {
       headers: headers(),
-      next: { revalidate: 60 }, // cache 60s — free-tier friendly
+      next: { revalidate: 60 },
     });
 
     if (!res.ok) {
@@ -111,6 +99,7 @@ export async function getLivePrices(
         change24h:
           typeof row.usd_24h_change === "number" ? row.usd_24h_change : null,
         updatedAt: now,
+        source: "coingecko",
       };
     }
 
@@ -119,21 +108,4 @@ export async function getLivePrices(
     console.error("[coingecko] fetch failed:", err);
     return {};
   }
-}
-
-export function distanceFromEntry(
-  live: number,
-  entry: number,
-  direction: "LONG" | "SHORT"
-): { pct: number; label: string } {
-  if (!entry) return { pct: 0, label: "—" };
-  const raw = ((live - entry) / entry) * 100;
-  // For SHORT, positive move down is favorable
-  const favorable =
-    direction === "LONG" ? raw : -raw;
-  const sign = raw >= 0 ? "+" : "";
-  return {
-    pct: favorable,
-    label: `${sign}${raw.toFixed(2)}% vs entry`,
-  };
 }

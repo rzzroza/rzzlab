@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
 import { FactorBadge } from "@/components/FactorBadge";
-import { getLivePrices } from "@/lib/coingecko";
+import { getLivePrices } from "@/lib/prices";
 import { getSignal } from "@/lib/signals";
 import { cn, formatPrice, formatTimeAgo } from "@/lib/utils";
 
@@ -83,7 +83,7 @@ export default async function SignalDetailPage({
                 >
                   {live.change24h != null
                     ? `${live.change24h >= 0 ? "+" : ""}${live.change24h.toFixed(2)}% 24h`
-                    : "CoinGecko"}
+                    : live.source ?? "live"}
                 </div>
                 {vsEntry != null && (
                   <div
@@ -96,6 +96,11 @@ export default async function SignalDetailPage({
                   >
                     {vsEntry >= 0 ? "+" : ""}
                     {vsEntry.toFixed(2)}% vs entry
+                  </div>
+                )}
+                {live.source && (
+                  <div className="mt-1 text-[10px] uppercase tracking-wider text-ink-400">
+                    {live.source}
                   </div>
                 )}
               </>
@@ -112,7 +117,7 @@ export default async function SignalDetailPage({
 
         <section className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {live && (
-            <div className="rounded-lg border border-accent/30 bg-accent/5 p-4 sm:col-span-1">
+            <div className="rounded-lg border border-accent/30 bg-accent/5 p-4">
               <div className="text-xs uppercase tracking-wider text-ink-400">
                 Live
               </div>
@@ -189,8 +194,7 @@ export default async function SignalDetailPage({
         <div className="mt-12 rounded-lg border border-base-700 bg-base-800/30 p-4 text-sm text-ink-400">
           <strong className="text-ink-300">Disclaimer:</strong> Ini bukan saran
           investasi. Sinyal bersifat edukatif / informatif. Harga live dari
-          CoinGecko. Trading crypto berisiko tinggi. Selalu gunakan risk
-          management sendiri.
+          Binance (fallback CoinGecko). Trading crypto berisiko tinggi.
         </div>
       </main>
     </>

@@ -1,6 +1,6 @@
 import { Header } from "@/components/Header";
 import { SignalCard } from "@/components/SignalCard";
-import { getLivePrices } from "@/lib/coingecko";
+import { getLivePrices } from "@/lib/prices";
 import { getActiveSignals } from "@/lib/signals";
 import { isSupabaseConfigured } from "@/lib/supabase";
 
@@ -10,6 +10,17 @@ export default async function HomePage() {
   const active = await getActiveSignals();
   const prices = await getLivePrices(active.map((s) => s.symbol));
   const hasLive = Object.keys(prices).length > 0;
+  const sources = new Set(
+    Object.values(prices).map((p) => p.source).filter(Boolean)
+  );
+  const sourceLabel =
+    sources.size === 0
+      ? null
+      : sources.has("binance") && sources.has("coingecko")
+        ? "Binance + CoinGecko"
+        : sources.has("binance")
+          ? "Binance"
+          : "CoinGecko";
 
   return (
     <>
@@ -38,7 +49,7 @@ export default async function HomePage() {
             <span>{active.length} active</span>
             {hasLive && (
               <span className="rounded bg-signal-long/15 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-signal-long">
-                live price
+                live
               </span>
             )}
             {!isSupabaseConfigured && (
@@ -69,7 +80,7 @@ export default async function HomePage() {
         <footer className="mt-16 border-t border-base-700 pt-8 text-center text-sm text-ink-400">
           <p>rzzLAB · public signals</p>
           <p className="mt-1">
-            Harga: CoinGecko
+            Harga: {sourceLabel ?? "—"}
             {isSupabaseConfigured ? " · Sinyal: Supabase" : " · Sinyal: mock"}
           </p>
         </footer>

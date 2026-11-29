@@ -2,31 +2,27 @@
 
 Public crypto trading signals — BTC & top coins.
 
-**Entry · SL · TP** + multi-factor breakdown + **live price (CoinGecko)**.
+**Entry · SL · TP** + multi-factor breakdown + **live price**.
 
 ## Stack
 - Next.js 15 + Tailwind
 - GSAP + Motion + Lenis
 - Supabase (signals)
-- CoinGecko (live USD price, 24h change)
-- Vercel + domain rzzlab.xyz
+- **Binance** public API (primary live price)
+- CoinGecko (fallback)
+- Vercel + rzzlab.xyz
 
-## CoinGecko
-Gratis tanpa key (rate limit rendah). Cache server 60 detik.
+## Live prices
+1. **Binance** spot `*/USDT` — no key, cache 15s  
+2. **CoinGecko** — kalau Binance gagal / pair tidak ada
 
-Opsional naikkan limit:
+Footer menampilkan sumber yang dipakai.
+
+Opsional env:
 ```
-COINGECKO_API_KEY=your_demo_or_pro_key
+COINGECKO_API_KEY=
+BINANCE_API_BASE=https://data-api.binance.vision
 ```
-Set di Vercel → Environment Variables (Production + Preview).
-
-Symbol yang sudah di-map: BTC, ETH, SOL, BNB, XRP, ADA, DOGE, AVAX, LINK, dll.  
-Tambah mapping di `src/lib/coingecko.ts` kalau butuh coin baru.
-
-## Setup
-1. Connect repo ke Vercel project **rzzlab**
-2. (Opsional) Supabase: jalankan `supabase/schema.sql` + `seed.sql`, isi env
-3. Domain sudah di-attach: rzzlab.xyz
 
 ## Local
 ```bash

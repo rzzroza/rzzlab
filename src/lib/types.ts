@@ -40,4 +40,6 @@ export interface LivePrice {
   price: number;
   change24h: number | null;
   updatedAt: string;
+  /** Where the quote came from */
+  source?: "binance" | "coingecko";
 }
