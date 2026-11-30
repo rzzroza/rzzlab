@@ -52,6 +52,7 @@ export interface Signal {
   takeProfit: number[];
   riskReward: number;
   confidence: number; // 0-100
+  winRate?: number; // 0-100 (% perkiraan winrate berbasis multi-faktor konfluensi)
   timeframe: string;
   status: "active" | "hit_tp" | "hit_sl" | "expired";
   createdAt: string;

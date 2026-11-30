@@ -10,6 +10,7 @@ insert into public.signals (
   take_profit,
   risk_reward,
   confidence,
+  win_rate,
   timeframe,
   status,
   summary,

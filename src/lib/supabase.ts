@@ -28,6 +28,7 @@ export function mapRowToSignal(row: Record<string, unknown>): Signal {
     takeProfit: (row.take_profit as number[]) || [],
     riskReward: Number(row.risk_reward),
     confidence: Number(row.confidence),
+    winRate: row.win_rate != null ? Number(row.win_rate) : undefined,
     timeframe: String(row.timeframe),
     status: row.status as Signal["status"],
     createdAt: String(row.created_at),

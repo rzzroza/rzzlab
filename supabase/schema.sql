@@ -15,6 +15,7 @@ create table if not exists public.signals (
   take_profit numeric[] not null default '{}',
   risk_reward numeric not null default 1,
   confidence integer not null check (confidence >= 0 and confidence <= 100),
+  win_rate integer check (win_rate >= 0 and win_rate <= 100),
   timeframe text not null default '4H',
   status text not null default 'active' check (status in ('active', 'hit_tp', 'hit_sl', 'expired')),
   summary text not null default '',

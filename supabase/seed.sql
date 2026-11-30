@@ -4,7 +4,7 @@
 
 insert into public.signals (
   id, symbol, name, direction, entry, stop_loss, take_profit,
-  risk_reward, confidence, timeframe, status, summary, factors, created_at
+  risk_reward, confidence, win_rate, timeframe, status, summary, factors, created_at
 ) values
 (
   'a1000000-0000-4000-8000-000000000001',
@@ -16,6 +16,7 @@ insert into public.signals (
   array[60650, 62450, 64800],
   2.7,
   80,
+  79,
   '4H',
   'active',
   'Rebound valid dari support demand $58,000-$58,400 di 4H. Didukung net inflow spot ETF institusional dan funding rate netral pasca-flush leverage.',
@@ -173,6 +174,7 @@ insert into public.signals (
   array[1585, 1525, 1460],
   2.5,
   72,
+  71,
   '1H',
   'active',
   'Rejection di area resistensi lokal $1,675-$1,700. Rasio ETH/BTC terus melemah, arus inflow Spot ETF ETH minim, dan fee burn L1 tertekan migrasi L2.',
@@ -330,6 +332,7 @@ insert into public.signals (
   array[74.45, 77.8, 82.5],
   2.5,
   76,
+  78,
   '4H',
   'active',
   'Breakout retest area $69-$70 terkonfirmasi volume beli spot. Volume DEX dan pertumbuhan pengguna aktif harian terus memimpin kategori smart contract platform.',
@@ -487,6 +490,7 @@ insert into public.signals (
   array[569, 588, 615],
   2.5,
   70,
+  69,
   '1D',
   'active',
   'Pantulan dari base support harian $535-$542 di atas MA penting. Mekanisme kuartalan Auto-Burn dan utilitas penguncian Launchpool menjaga demand.',
@@ -643,6 +647,7 @@ on conflict (id) do update set
   take_profit = excluded.take_profit,
   risk_reward = excluded.risk_reward,
   confidence = excluded.confidence,
+  win_rate = excluded.win_rate,
   timeframe = excluded.timeframe,
   status = excluded.status,
   summary = excluded.summary,
