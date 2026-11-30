@@ -18,11 +18,11 @@ insert into public.signals (
   'BTC',                          -- symbol
   'Bitcoin',                      -- name
   'LONG',                         -- LONG atau SHORT
-  92000,                          -- entry
-  89500,                          -- stop loss
-  array[95000, 98000, 102000],    -- take profit (TP1, TP2, TP3)
-  2.5,                            -- risk:reward
-  75,                             -- confidence 0-100
+  58400,                          -- entry
+  56900,                          -- stop loss
+  array[60650, 62450, 64800],     -- take profit (TP1, TP2, TP3)
+  2.7,                            -- risk:reward (ke target TP2)
+  80,                             -- confidence 0-100
   '4H',                           -- timeframe
   'active',                       -- active | hit_tp | hit_sl | expired
   'Ringkas thesis sinyal di sini.',

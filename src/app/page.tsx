@@ -1,14 +1,31 @@
+import Link from "next/link";
 import { Header } from "@/components/Header";
 import { SignalCard } from "@/components/SignalCard";
 import { getLivePrices } from "@/lib/prices";
 import { getActiveSignals } from "@/lib/signals";
 import { isSupabaseConfigured } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
-  const active = await getActiveSignals();
-  const prices = await getLivePrices(active.map((s) => s.symbol));
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ tab?: string }>;
+}) {
+  const { tab = "all" } = (await searchParams) ?? {};
+  const allActive = await getActiveSignals();
+
+  const active =
+    tab === "btc"
+      ? allActive.filter((s) => s.symbol.toUpperCase() === "BTC")
+      : tab === "majors"
+        ? allActive.filter((s) =>
+            ["ETH", "SOL", "BNB"].includes(s.symbol.toUpperCase())
+          )
+        : allActive;
+
+  const prices = await getLivePrices(allActive.map((s) => s.symbol));
   const hasLive = Object.keys(prices).length > 0;
   const sources = new Set(
     Object.values(prices).map((p) => p.source).filter(Boolean)
@@ -39,12 +56,42 @@ export default async function HomePage() {
           </p>
         </section>
 
+        {/* Interactive Filter Tabs */}
         <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
-          <span className="rounded-full bg-base-700 px-3 py-1 font-medium text-ink-100">
+          <Link
+            href="/?tab=all"
+            className={cn(
+              "rounded-full px-3 py-1 font-medium transition-colors",
+              tab === "all"
+                ? "bg-base-700 text-ink-100"
+                : "text-ink-400 hover:text-ink-200 hover:bg-base-800"
+            )}
+          >
             All
-          </span>
-          <span className="rounded-full px-3 py-1 text-ink-400">BTC</span>
-          <span className="rounded-full px-3 py-1 text-ink-400">Majors</span>
+          </Link>
+          <Link
+            href="/?tab=btc"
+            className={cn(
+              "rounded-full px-3 py-1 font-medium transition-colors",
+              tab === "btc"
+                ? "bg-base-700 text-ink-100"
+                : "text-ink-400 hover:text-ink-200 hover:bg-base-800"
+            )}
+          >
+            BTC
+          </Link>
+          <Link
+            href="/?tab=majors"
+            className={cn(
+              "rounded-full px-3 py-1 font-medium transition-colors",
+              tab === "majors"
+                ? "bg-base-700 text-ink-100"
+                : "text-ink-400 hover:text-ink-200 hover:bg-base-800"
+            )}
+          >
+            Majors
+          </Link>
+
           <span className="ml-auto flex items-center gap-2 font-mono text-xs text-ink-400">
             <span>{active.length} active</span>
             {hasLive && (
@@ -73,7 +120,7 @@ export default async function HomePage() {
 
         {active.length === 0 && (
           <p className="py-16 text-center text-ink-400">
-            Belum ada sinyal aktif.
+            Belum ada sinyal aktif untuk kategori ini.
           </p>
         )}
 

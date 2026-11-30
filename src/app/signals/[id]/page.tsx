@@ -23,9 +23,11 @@ export default async function SignalDetailPage({
   const prices = await getLivePrices([signal.symbol]);
   const live = prices[signal.symbol.toUpperCase()];
   const isLong = signal.direction === "LONG";
-  const vsEntry =
+  const pnlPercent =
     live && signal.entry
-      ? ((live.price - signal.entry) / signal.entry) * 100
+      ? isLong
+        ? ((live.price - signal.entry) / signal.entry) * 100
+        : ((signal.entry - live.price) / signal.entry) * 100
       : null;
 
   // Group factors by category
@@ -102,17 +104,17 @@ export default async function SignalDetailPage({
                     ? `${live.change24h >= 0 ? "+" : ""}${live.change24h.toFixed(2)}% 24h`
                     : live.source ?? "live"}
                 </div>
-                {vsEntry != null && (
+                {pnlPercent != null && (
                   <div
                     className={cn(
                       "mt-1 text-xs",
-                      (isLong && vsEntry >= 0) || (!isLong && vsEntry <= 0)
+                      pnlPercent >= 0
                         ? "text-signal-long"
                         : "text-signal-short"
                     )}
                   >
-                    {vsEntry >= 0 ? "+" : ""}
-                    {vsEntry.toFixed(2)}% vs entry
+                    {pnlPercent >= 0 ? "+" : ""}
+                    {pnlPercent.toFixed(2)}% vs entry
                   </div>
                 )}
               </>

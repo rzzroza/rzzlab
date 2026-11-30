@@ -16,9 +16,11 @@ export function SignalCard({
   live?: LivePrice | null;
 }) {
   const isLong = signal.direction === "LONG";
-  const vsEntry =
+  const pnlPercent =
     live && signal.entry
-      ? ((live.price - signal.entry) / signal.entry) * 100
+      ? isLong
+        ? ((live.price - signal.entry) / signal.entry) * 100
+        : ((signal.entry - live.price) / signal.entry) * 100
       : null;
 
   const topFactors = [...signal.factors]
@@ -130,19 +132,17 @@ export function SignalCard({
           </div>
         </div>
 
-        {vsEntry != null && (
+        {pnlPercent != null && (
           <div className="mb-3 flex items-center justify-between text-xs">
-            <span className="text-ink-400">vs entry</span>
+            <span className="text-ink-400">vs entry ({signal.direction})</span>
             <span
               className={cn(
                 "font-mono font-medium",
-                (isLong && vsEntry >= 0) || (!isLong && vsEntry <= 0)
-                  ? "text-signal-long"
-                  : "text-signal-short"
+                pnlPercent >= 0 ? "text-signal-long" : "text-signal-short"
               )}
             >
-              {vsEntry >= 0 ? "+" : ""}
-              {vsEntry.toFixed(2)}%
+              {pnlPercent >= 0 ? "+" : ""}
+              {pnlPercent.toFixed(2)}%
             </span>
           </div>
         )}

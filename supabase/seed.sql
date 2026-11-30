@@ -11,153 +11,153 @@ insert into public.signals (
   'BTC',
   'Bitcoin',
   'LONG',
-  91250,
-  88400,
-  array[94500, 97800, 102000],
-  2.4,
-  82,
+  58400,
+  56900,
+  array[60650, 62450, 64800],
+  2.7,
+  80,
   '4H',
   'active',
-  'Struktur higher-low di 4H didukung penyerapan spot ETF stabil, ekspansi suplai stablecoin, dan funding rate netral pasca-flush leverage.',
+  'Rebound valid dari support demand $58,000-$58,400 di 4H. Didukung net inflow spot ETF institusional dan funding rate netral pasca-flush leverage.',
   '[
   {
     "key": "supply_demand",
     "label": "Supply & Demand",
     "bias": "bullish",
-    "note": "Penyerapan spot konsisten di area $90.5k-$91k, demand order book solid",
-    "weight": 0.9
+    "note": "Penyerapan spot konsisten di area support $58k-$58.4k, demand order book solid",
+    "weight": 0.88
   },
   {
     "key": "max_supply_btc",
     "label": "Max supply Bitcoin",
     "bias": "bullish",
-    "note": "Kelangkaan terprogram 21 juta koin terus menekan circulating supply",
+    "note": "Kelangkaan terprogram batas 21 juta koin terus membatasi circulating supply",
     "weight": 0.75
   },
   {
     "key": "btc_halving",
     "label": "Bitcoin halving",
     "bias": "bullish",
-    "note": "Fase ekspansi struktural pasca-halving 2024 masih berjalan",
+    "note": "Dampak pasca-halving mengurangi pasokan koin baru harian dari penambang",
     "weight": 0.7
   },
   {
     "key": "mining_hashrate",
     "label": "Biaya mining & hash rate",
     "bias": "bullish",
-    "note": "Hashrate stabil di level tertinggi, biaya produksi jadi base floor kuat",
+    "note": "Hashrate stabil di level tinggi, biaya produksi penambang jadi base floor kuat di $54k-$56k",
     "weight": 0.7
   },
   {
     "key": "tokenomics_burn",
     "label": "Token burn & tokenomics",
     "bias": "neutral",
-    "note": "Tidak ada mekanisme burn/unlock pada BTC; emisi tetap via mining",
+    "note": "Tidak ada mekanisme burn/unlock emisi pada Bitcoin",
     "weight": 0.4
   },
   {
     "key": "network_upgrade",
     "label": "Upgrade jaringan & fork",
     "bias": "neutral",
-    "note": "Jaringan stabil, tidak ada hard fork atau upgrade disruptive",
+    "note": "Jaringan Bitcoin stabil, tidak ada hard fork atau perubahan protokol disruptive",
     "weight": 0.4
   },
   {
     "key": "fed_rates",
     "label": "Suku bunga The Fed",
     "bias": "bullish",
-    "note": "Siklus pelonggaran kebijakan moneter memberi dorongan likuiditas global",
-    "weight": 0.8
+    "note": "Ekspektasi pelonggaran suku bunga bank sentral global memberi dorongan likuiditas",
+    "weight": 0.78
   },
   {
     "key": "inflation_dxy",
     "label": "Inflasi & DXY",
     "bias": "neutral",
-    "note": "DXY tertahan di area resistensi 104-105, tekanan jual aset risiko mereda",
+    "note": "Indeks DXY konsolidasi di rentang 103-104, tekanan jual pada risk assets mereda",
     "weight": 0.6
   },
   {
     "key": "regulation_gov",
     "label": "Regulasi & kebijakan",
     "bias": "bullish",
-    "note": "Sentimen kerangka regulasi aset kripto global semakin akomodatif",
-    "weight": 0.75
+    "note": "Kejelasan regulasi dan persetujuan instrumen ETF di yurisdiksi global membaik",
+    "weight": 0.72
   },
   {
     "key": "geopolitics_banking",
     "label": "Geopolitik & perbankan",
     "bias": "neutral",
-    "note": "Tidak ada guncangan likuiditas safe-haven mendadak saat ini",
+    "note": "Kondisi sektor perbankan stabil tanpa shock likuiditas akut",
     "weight": 0.5
   },
   {
     "key": "etf_institutional",
     "label": "Inflow Spot ETF",
     "bias": "bullish",
-    "note": "Net inflow ETF harian positif >$350M, akumulasi institusi berlanjut",
-    "weight": 0.9
+    "note": "Net inflow harian Spot ETF institusi berbalik positif setelah konsolidasi",
+    "weight": 0.88
   },
   {
     "key": "corp_adoption",
     "label": "Adopsi korporasi & negara",
     "bias": "bullish",
-    "note": "Ekspansi treasury cadangan korporasi publik terus mencatat pembelian baru",
+    "note": "Akumulasi treasury korporasi publik terus berlanjut sebagai cadangan aset",
     "weight": 0.7
   },
   {
     "key": "whale_exchange_flows",
     "label": "Whale & bursa outflow",
     "bias": "bullish",
-    "note": "Cadangan BTC di bursa turun ke level multi-year low, akumulasi whale aktif",
-    "weight": 0.85
+    "note": "Cadangan BTC di bursa melanjutkan tren outflow ke cold storage whale",
+    "weight": 0.82
   },
   {
     "key": "stablecoin_supply",
     "label": "Suplai stablecoin",
     "bias": "bullish",
-    "note": "Minting USDT baru di Treasury mengindikasikan tambahan likuiditas on-ramp",
-    "weight": 0.8
+    "note": "Suplai USDT/USDC tumbuh stabil menandakan modal on-ramp siap serap",
+    "weight": 0.78
   },
   {
     "key": "exchange_listing",
     "label": "Listing bursa utama",
     "bias": "neutral",
-    "note": "Aset tier-1; likuiditas terdiversifikasi penuh di seluruh bursa global",
-    "weight": 0.4
+    "note": "Aset tier-1 dengan likuiditas tersebar di seluruh bursa global",
+    "weight": 0.35
   },
   {
     "key": "liquidations_oi",
     "label": "Likuidasi & Open Interest",
     "bias": "bullish",
-    "note": "Leverage long spekulatif telah ter-flush, OI mulai rebuild secara organik",
+    "note": "Leverage long spekulatif telah ter-reset bersih, Open Interest mulai rebuild secara sehat",
     "weight": 0.8
   },
   {
     "key": "funding_rate",
     "label": "Funding rate futures",
     "bias": "bullish",
-    "note": "Funding rate di 0.008% - 0.010%, netral dan jauh dari indikasi overheating",
-    "weight": 0.85
+    "note": "Funding rate pasar futures berada di area netral 0.005%-0.008%, bebas dari overheating",
+    "weight": 0.82
   },
   {
     "key": "sentiment_fng",
     "label": "Sentimen & Fear/Greed",
     "bias": "bullish",
-    "note": "Indeks Fear & Greed di angka 74 (Greed terkendali), belum euforia ekstrem",
-    "weight": 0.7
+    "note": "Indeks Fear & Greed berada di zona netral-greed (~62), ruang ekspansi masih terbuka",
+    "weight": 0.68
   },
   {
     "key": "hack_exploit_risk",
     "label": "Risiko eksploitasi",
     "bias": "neutral",
-    "note": "Protokol Bitcoin secure, tidak ada insiden risiko keamanan",
+    "note": "Protokol layer-1 Bitcoin teruji aman tanpa kerentanan teknis",
     "weight": 0.4
   },
   {
     "key": "ecosystem_tvl_users",
     "label": "Ekosistem & TVL",
     "bias": "bullish",
-    "note": "Aktivitas transaksi L1 dan Lightning Network menunjukkan adopsi sehat",
+    "note": "Aktivitas transaksi L1 dan adopsi jaringan Lightning berjalan konsisten",
     "weight": 0.65
   }
 ]'::jsonb,
@@ -168,154 +168,154 @@ insert into public.signals (
   'ETH',
   'Ethereum',
   'SHORT',
-  3120,
-  3245,
-  array[2980, 2850, 2720],
-  2.1,
+  1675,
+  1735,
+  array[1585, 1525, 1460],
+  2.5,
   72,
   '1H',
   'active',
-  'Rejection kuat di area supply $3,150-$3,180. Net flow spot ETF lesu dan funding rate futures sempat elevated di atas normal.',
+  'Rejection di area resistensi lokal $1,675-$1,700. Rasio ETH/BTC terus melemah, arus inflow Spot ETF ETH minim, dan fee burn L1 tertekan migrasi L2.',
   '[
   {
     "key": "supply_demand",
     "label": "Supply & Demand",
     "bias": "bearish",
-    "note": "Tekanan jual agresif di zona ask $3,120-$3,150, absorption buy melemah",
+    "note": "Tekanan jual aktif di zona resistensi $1,675-$1,700, daya serap pembeli spot melemah",
     "weight": 0.85
   },
   {
     "key": "max_supply_btc",
     "label": "Max supply Bitcoin",
     "bias": "neutral",
-    "note": "Faktor khusus BTC; ETH non-capped",
+    "note": "Metrik khusus suplai Bitcoin, relevansi netral untuk struktur tokenomics ETH",
     "weight": 0.3
   },
   {
     "key": "btc_halving",
     "label": "Bitcoin halving",
     "bias": "neutral",
-    "note": "Rotasi kapital pasca-halving masih terkonsentrasi di BTC daripada ETH",
+    "note": "Rotasi modal pasca-halving masih terkonsentrasi di BTC daripada Ethereum",
     "weight": 0.5
   },
   {
     "key": "mining_hashrate",
     "label": "Biaya mining & hash rate",
     "bias": "neutral",
-    "note": "ETH PoS, tidak dipengaruhi mining cost",
+    "note": "Ethereum berbasis Proof of Stake, tidak memiliki pengaruh biaya penambangan",
     "weight": 0.3
   },
   {
     "key": "tokenomics_burn",
     "label": "Token burn & tokenomics",
-    "bias": "neutral",
-    "note": "Burn EIP-1559 rendah akibat fee L1 murah, suplai cenderung sedikit inflasi",
-    "weight": 0.6
+    "bias": "bearish",
+    "note": "Tingkat burn EIP-1559 rendah akibat gas fee L1 murah, suplai ETH kembali mengalami inflasi ringan",
+    "weight": 0.75
   },
   {
     "key": "network_upgrade",
     "label": "Upgrade jaringan & fork",
     "bias": "neutral",
-    "note": "Peningkatan Pectra belum menjadi katalis harga jangka pendek",
-    "weight": 0.5
+    "note": "Upgrade Pectra masih fase uji coba, belum menjadi katalis permintaan harga jangka pendek",
+    "weight": 0.45
   },
   {
     "key": "fed_rates",
     "label": "Suku bunga The Fed",
     "bias": "neutral",
-    "note": "Suku bunga netral bagi alt beta saat ini",
+    "note": "Kondisi suku bunga makro netral untuk performa relatif altcoin berkapitalisasi besar",
     "weight": 0.5
   },
   {
     "key": "inflation_dxy",
     "label": "Inflasi & DXY",
-    "bias": "bearish",
-    "note": "Kekuatan USD menahan appetite pada alt berkapitalisasi besar",
-    "weight": 0.65
+    "bias": "neutral",
+    "note": "DXY konsolidasi di 103-104; namun minimnya katalis internal membuat ETH tertinggal vs pasar umum",
+    "weight": 0.55
   },
   {
     "key": "regulation_gov",
     "label": "Regulasi & kebijakan",
     "bias": "neutral",
-    "note": "Status staking ETF masih belum ada kejelasan regulator",
+    "note": "Ketidakjelasan izin staking pada produk ETF membatasi daya tarik produk ETH bagi institusi",
     "weight": 0.6
   },
   {
     "key": "geopolitics_banking",
     "label": "Geopolitik & perbankan",
     "bias": "neutral",
-    "note": "Kondisi perbankan stabil tanpa spillover langsung ke ETH",
+    "note": "Kondisi makro global stabil tanpa implikasi langsung terhadap pergerakan ETH",
     "weight": 0.4
   },
   {
     "key": "etf_institutional",
     "label": "Inflow Spot ETF",
     "bias": "bearish",
-    "note": "Arus ETF spot ETH menunjukkan outflow marjinal dan minat institusi dingin",
-    "weight": 0.8
+    "note": "Arus dana Spot ETF ETH mencatat inflow stagnan dan volume perdagangan institusi cenderung sepi",
+    "weight": 0.82
   },
   {
     "key": "corp_adoption",
     "label": "Adopsi korporasi & negara",
     "bias": "neutral",
-    "note": "Belum ada langkah treasury korporasi skala besar di ETH",
+    "note": "Belum ada alokasi treasury korporasi institusional baru yang diarahkan ke ETH",
     "weight": 0.5
   },
   {
     "key": "whale_exchange_flows",
     "label": "Whale & bursa outflow",
     "bias": "bearish",
-    "note": "Deposit whale ke bursa meningkat menjelang resistensi kunci",
-    "weight": 0.75
+    "note": "Inflow deposit koin whale ke bursa meningkat menjelang area batas resistensi",
+    "weight": 0.78
   },
   {
     "key": "stablecoin_supply",
     "label": "Suplai stablecoin",
     "bias": "neutral",
-    "note": "Pertumbuhan stablecoin di L1 ETH mendatar karena beralih ke L2",
+    "note": "Pertumbuhan suplai stablecoin di L1 Ethereum melambat karena beralih ke layer-2 rollup",
     "weight": 0.6
   },
   {
     "key": "exchange_listing",
     "label": "Listing bursa utama",
     "bias": "neutral",
-    "note": "Likuiditas bursa sudah matang dan jenuh",
+    "note": "Likuiditas bursa sudah tersebar merata dan jenuh",
     "weight": 0.3
   },
   {
     "key": "liquidations_oi",
     "label": "Likuidasi & Open Interest",
     "bias": "bearish",
-    "note": "Klaster likuidasi long menumpuk di bawah support $3,000",
+    "note": "Klaster likuidasi posisi long menumpuk di bawah level support $1,600",
     "weight": 0.75
   },
   {
     "key": "funding_rate",
     "label": "Funding rate futures",
     "bias": "bearish",
-    "note": "Funding rate futures sempat terlalu optimis menjelang resistensi",
+    "note": "Funding rate futures sempat bias long spekulatif saat harga mendekati resistensi $1,680",
     "weight": 0.7
   },
   {
     "key": "sentiment_fng",
     "label": "Sentimen & Fear/Greed",
     "bias": "bearish",
-    "note": "Sentimen komunitas ETH underperformed vs BTC dan SOL",
-    "weight": 0.65
+    "note": "Rasio ETH/BTC konsisten mencetak lower low, sentimen komunitas rotasi ke ekosistem alternatif",
+    "weight": 0.72
   },
   {
     "key": "hack_exploit_risk",
     "label": "Risiko eksploitasi",
     "bias": "neutral",
-    "note": "Core network aman; tidak ada insiden protokol",
+    "note": "Core konsensus aman, tidak ada isu keamanan pada rantai utama",
     "weight": 0.4
   },
   {
     "key": "ecosystem_tvl_users",
     "label": "Ekosistem & TVL",
     "bias": "neutral",
-    "note": "Aktivitas DeFi stabil namun fee generation L1 turun drastis ke L2",
-    "weight": 0.6
+    "note": "Aktivitas transaksi DeFi berpindah ke L2 (Base, Arbitrum), menekan fee capture pada native L1",
+    "weight": 0.65
   }
 ]'::jsonb,
   now() - interval '2 hours'
@@ -325,154 +325,154 @@ insert into public.signals (
   'SOL',
   'Solana',
   'LONG',
-  178.4,
-  169.2,
-  array[189, 198, 210],
-  2.8,
+  69.5,
+  66.2,
+  array[74.45, 77.8, 82.5],
+  2.5,
   76,
   '4H',
   'active',
-  'Breakout range $176 terkonfirmasi volume spot. TVL on-chain dan pendapatan fee jaringan melesat mengungguli kompetitor L1.',
+  'Breakout retest area $69-$70 terkonfirmasi volume beli spot. Volume DEX dan pertumbuhan pengguna aktif harian terus memimpin kategori smart contract platform.',
   '[
   {
     "key": "supply_demand",
     "label": "Supply & Demand",
     "bias": "bullish",
-    "note": "Breakout resistensi $176 diiringi volume demand spot solid",
-    "weight": 0.9
+    "note": "Breakout retest level $69.50 bertahan solid dengan lonjakan volume beli spot",
+    "weight": 0.88
   },
   {
     "key": "max_supply_btc",
     "label": "Max supply Bitcoin",
     "bias": "neutral",
-    "note": "Faktor moneter BTC, relevansi netral untuk Solana",
+    "note": "Relevansi netral untuk tokenomics Solana",
     "weight": 0.3
   },
   {
     "key": "btc_halving",
     "label": "Bitcoin halving",
     "bias": "bullish",
-    "note": "Siklus altcoin liquidity spillover mulai mengalir ke alt performa tinggi",
+    "note": "Siklus spillover likuiditas pasar bull mengalir ke aset high-beta berkinerja tinggi",
     "weight": 0.65
   },
   {
     "key": "mining_hashrate",
     "label": "Biaya mining & hash rate",
     "bias": "neutral",
-    "note": "Solana beroperasi dengan Proof of Stake + Proof of History",
+    "note": "Solana menggunakan mekanisme konsensus Proof of Stake + Proof of History",
     "weight": 0.3
   },
   {
     "key": "tokenomics_burn",
     "label": "Token burn & tokenomics",
     "bias": "bullish",
-    "note": "Mekanisme 50% fee burn mengimbangi inflasi tahunan berkat volume DEX tinggi",
+    "note": "Tingginya transaksi jaringan menghasilkan volume 50% fee burn yang efektif meredam inflasi emisi",
     "weight": 0.75
   },
   {
     "key": "network_upgrade",
     "label": "Upgrade jaringan & fork",
     "bias": "bullish",
-    "note": "Prospek peluncuran Firedancer client memperkuat reliabilitas throughput",
-    "weight": 0.7
+    "note": "Optimasi client Firedancer di testnet meningkatkan keyakinan throughput jangka panjang",
+    "weight": 0.72
   },
   {
     "key": "fed_rates",
     "label": "Suku bunga The Fed",
     "bias": "bullish",
-    "note": "Risk-on beta mendapat angin segar dari ekspektasi pelonggaran moneter",
-    "weight": 0.7
+    "note": "Iklim likuiditas moneter akomodatif mendukung risk-on beta pada altcoin berkinerja tinggi",
+    "weight": 0.72
   },
   {
     "key": "inflation_dxy",
     "label": "Inflasi & DXY",
     "bias": "neutral",
-    "note": "Tekanan inflasi global melandai",
-    "weight": 0.5
+    "note": "Konsolidasi DXY di 103-104 memberi ruang stabilitas bagi pergerakan altcoin",
+    "weight": 0.55
   },
   {
     "key": "regulation_gov",
     "label": "Regulasi & kebijakan",
     "bias": "bullish",
-    "note": "Pengajuan ETF spot Solana mulai masuk pembahasan regulator",
-    "weight": 0.7
+    "note": "Pengajuan berkas produk investasi institusi berbasis Solana menunjukkan pengakuan yang membaik",
+    "weight": 0.68
   },
   {
     "key": "geopolitics_banking",
     "label": "Geopolitik & perbankan",
     "bias": "neutral",
-    "note": "Tidak ada dampak makro perbankan signifikan",
+    "note": "Kondisi perbankan global stabil tanpa risiko likuiditas sistemik",
     "weight": 0.4
   },
   {
     "key": "etf_institutional",
     "label": "Inflow Spot ETF",
     "bias": "bullish",
-    "note": "Minat instrumen institusional non-US dan fund OTC melonjak",
-    "weight": 0.75
+    "note": "Minat produk crypto fund institusional luar negeri terhadap Solana menunjukkan tren akumulasi",
+    "weight": 0.72
   },
   {
     "key": "corp_adoption",
     "label": "Adopsi korporasi & negara",
     "bias": "bullish",
-    "note": "Integrasi sistem pembayaran ritel (Solana Pay) terus bertambah",
-    "weight": 0.65
+    "note": "Integrasi sistem settlement merchant ritel melalui Solana Pay terus berkembang",
+    "weight": 0.68
   },
   {
     "key": "whale_exchange_flows",
     "label": "Whale & bursa outflow",
     "bias": "bullish",
-    "note": "Outflow konsisten dari bursa ke staking validator",
+    "note": "Outflow koin dari exchange ke dompet non-kustodian dan staking validator meningkat",
     "weight": 0.8
   },
   {
     "key": "stablecoin_supply",
     "label": "Suplai stablecoin",
     "bias": "bullish",
-    "note": "Suplai USDC di jaringan Solana menembus rekor baru tahunan",
+    "note": "Pertumbuhan transfer volume USDC di jaringan Solana menembus rekor bulanan baru",
     "weight": 0.85
   },
   {
     "key": "exchange_listing",
     "label": "Listing bursa utama",
     "bias": "neutral",
-    "note": "Tersedia luas di semua platform utama",
+    "note": "Tersedia secara luas dengan likuiditas mendalam di seluruh bursa global",
     "weight": 0.35
   },
   {
     "key": "liquidations_oi",
     "label": "Likuidasi & Open Interest",
     "bias": "bullish",
-    "note": "Likuidasi short terpicu saat menembus $176, likuiditas di atas $190 tipis",
+    "note": "Klaster likuidasi short terpicu saat menembus resistensi $69, likuiditas atas menuju $77 terbuka",
     "weight": 0.8
   },
   {
     "key": "funding_rate",
     "label": "Funding rate futures",
     "bias": "bullish",
-    "note": "Funding rate wajar dan proporsional terhadap kenaikan harga spot",
-    "weight": 0.75
+    "note": "Funding rate stabil dan sehat, tidak ada indikasi overleveraged retail",
+    "weight": 0.76
   },
   {
     "key": "sentiment_fng",
     "label": "Sentimen & Fear/Greed",
     "bias": "bullish",
-    "note": "Sentimen ekosistem sangat aktif dengan pangsa volume trading DEX tinggi",
-    "weight": 0.8
+    "note": "Sentimen ekosistem sangat aktif dengan dominasi pangsa pasar DEX trading yang kompetitif",
+    "weight": 0.78
   },
   {
     "key": "hack_exploit_risk",
     "label": "Risiko eksploitasi",
     "bias": "neutral",
-    "note": "Uptime jaringan 100% stabil dalam beberapa kuartal terakhir",
+    "note": "Uptime jaringan beroperasi tanpa disrupsi dalam periode pengamatan terakhir",
     "weight": 0.6
   },
   {
     "key": "ecosystem_tvl_users",
     "label": "Ekosistem & TVL",
     "bias": "bullish",
-    "note": "TVL melesat menembus $6B+ diiringi active addresses harian tertinggi",
-    "weight": 0.9
+    "note": "Metrik pengguna aktif harian (DAU) dan volume DEX on-chain melampaui rata-rata kompetitor",
+    "weight": 0.88
   }
 ]'::jsonb,
   now() - interval '3 hours'
@@ -482,21 +482,21 @@ insert into public.signals (
   'BNB',
   'BNB',
   'LONG',
-  642,
-  618,
-  array[675, 698, 720],
-  2.2,
-  68,
+  542,
+  524,
+  array[569, 588, 615],
+  2.5,
+  70,
   '1D',
   'active',
-  'Struktur time frame harian terjaga di atas moving average penting. Auto-burn berkala dan partisipasi Launchpool menjaga utility demand.',
+  'Pantulan dari base support harian $535-$542 di atas MA penting. Mekanisme kuartalan Auto-Burn dan utilitas penguncian Launchpool menjaga demand.',
   '[
   {
     "key": "supply_demand",
     "label": "Supply & Demand",
     "bias": "bullish",
-    "note": "Demand konsisten didorong penguncian koin untuk program Launchpool",
-    "weight": 0.8
+    "note": "Permintaan spot stabil didorong penyerapan utility dan penguncian koin di ekosistem exchange",
+    "weight": 0.82
   },
   {
     "key": "max_supply_btc",
@@ -509,127 +509,127 @@ insert into public.signals (
     "key": "btc_halving",
     "label": "Bitcoin halving",
     "bias": "bullish",
-    "note": "Dukungan siklus makro pasar bull memperkuat ekosistem bursa",
+    "note": "Stabilitas pasar crypto secara umum memperkuat pendapatan dan volume platform bursa",
     "weight": 0.6
   },
   {
     "key": "mining_hashrate",
     "label": "Biaya mining & hash rate",
     "bias": "neutral",
-    "note": "BNB Chain menggunakan konsensus Proof of Staked Authority (PoSA)",
+    "note": "BNB Chain beroperasi menggunakan mekanisme Proof of Staked Authority (PoSA)",
     "weight": 0.3
   },
   {
     "key": "tokenomics_burn",
     "label": "Token burn & tokenomics",
     "bias": "bullish",
-    "note": "Mekanisme kuartalan Auto-Burn terus memangkas suplai menuju 100M BNB",
-    "weight": 0.85
+    "note": "Program Auto-Burn kuartalan secara konsisten memangkas suplai beredar menuju target 100M BNB",
+    "weight": 0.86
   },
   {
     "key": "network_upgrade",
     "label": "Upgrade jaringan & fork",
     "bias": "neutral",
-    "note": "Optimalisasi gas fee opBNB dan BSC L1 berjalan sesuai roadmap",
+    "note": "Peningkatan performa gas BSC dan scaling layer-2 opBNB berjalan teratur",
     "weight": 0.5
   },
   {
     "key": "fed_rates",
     "label": "Suku bunga The Fed",
     "bias": "neutral",
-    "note": "Kondisi makro netral untuk token utilitas bursa",
+    "note": "Kondisi moneter makro netral terhadap dinamika utilitas token bursa",
     "weight": 0.5
   },
   {
     "key": "inflation_dxy",
     "label": "Inflasi & DXY",
     "bias": "neutral",
-    "note": "Tingkat inflasi global stabil",
-    "weight": 0.45
+    "note": "Konsolidasi nilai tukar USD di 103-104 menjaga stabilitas aliran modal trading ritel",
+    "weight": 0.55
   },
   {
     "key": "regulation_gov",
     "label": "Regulasi & kebijakan",
     "bias": "neutral",
-    "note": "Penyelesaian kasus regulasi historis memberi kepastian operasional",
-    "weight": 0.7
+    "note": "Kepastian kepatuhan operasional pasca-resolusi hukum historis memberikan fondasi bisnis yang jelas",
+    "weight": 0.68
   },
   {
     "key": "geopolitics_banking",
     "label": "Geopolitik & perbankan",
     "bias": "neutral",
-    "note": "Tidak ada disrupsi perbankan",
+    "note": "Tidak ada ancaman disrupsi likuiditas perbankan",
     "weight": 0.4
   },
   {
     "key": "etf_institutional",
     "label": "Inflow Spot ETF",
     "bias": "neutral",
-    "note": "Belum ada produk ETF spot untuk BNB",
+    "note": "Belum ada produk instrumen ETF langsung untuk aset BNB",
     "weight": 0.4
   },
   {
     "key": "corp_adoption",
     "label": "Adopsi korporasi & negara",
     "bias": "neutral",
-    "note": "Adopsi stabil di ekosistem platform pertukaran",
+    "note": "Tingkat adopsi enterprise stabil di dalam ekosistem pendukung Binance",
     "weight": 0.5
   },
   {
     "key": "whale_exchange_flows",
     "label": "Whale & bursa outflow",
     "bias": "bullish",
-    "note": "Whale holding menunjukkan kecenderungan akumulasi di level $620-$640",
+    "note": "Aliran whale menunjukkan akumulasi terukur pada zona demand $535-$545",
     "weight": 0.75
   },
   {
     "key": "stablecoin_supply",
     "label": "Suplai stablecoin",
     "bias": "neutral",
-    "note": "Suplai FDUSD dan USDT di BNB Chain dalam rentang normal",
-    "weight": 0.6
+    "note": "Cadangan suplai FDUSD dan USDT di BSC berada pada level likuiditas sehat",
+    "weight": 0.62
   },
   {
     "key": "exchange_listing",
     "label": "Listing bursa utama",
     "bias": "neutral",
-    "note": "Aset mapan dengan likuiditas Binance primer",
+    "note": "Likuiditas terkonsentrasi sangat likuid di platform primer",
     "weight": 0.4
   },
   {
     "key": "liquidations_oi",
     "label": "Likuidasi & Open Interest",
     "bias": "bullish",
-    "note": "Open interest futures stabil dengan tingkat leverage rendah",
-    "weight": 0.65
+    "note": "Open Interest futures stabil tanpa eksposur leverage yang berlebihan",
+    "weight": 0.68
   },
   {
     "key": "funding_rate",
     "label": "Funding rate futures",
     "bias": "bullish",
-    "note": "Funding rate berada di area netral tanpa deviasi berlebihan",
-    "weight": 0.7
+    "note": "Funding rate futures berada di kisaran netral 0.007%, mencerminkan keseimbangan posisi pasar",
+    "weight": 0.72
   },
   {
     "key": "sentiment_fng",
     "label": "Sentimen & Fear/Greed",
     "bias": "bullish",
-    "note": "Dukungan pengguna ekosistem Binance tetap solid",
-    "weight": 0.65
+    "note": "Retensi pengguna ekosistem dan partisipasi program reward tetap solid",
+    "weight": 0.66
   },
   {
     "key": "hack_exploit_risk",
     "label": "Risiko eksploitasi",
     "bias": "neutral",
-    "note": "Validator network BSC beroperasi aman tanpa incident report",
+    "note": "Validator jaringan BNB Chain beroperasi aman tanpa catatan insiden protokol",
     "weight": 0.55
   },
   {
     "key": "ecosystem_tvl_users",
     "label": "Ekosistem & TVL",
     "bias": "bullish",
-    "note": "Volume harian BSC & opBNB mempertahankan posisi 3 besar industri",
-    "weight": 0.75
+    "note": "Volume harian ekosistem BSC dan opBNB mempertahankan posisi 3 besar industri global",
+    "weight": 0.76
   }
 ]'::jsonb,
   now() - interval '6 hours'
