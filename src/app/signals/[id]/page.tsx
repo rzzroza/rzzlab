@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
 import { FactorBadge } from "@/components/FactorBadge";
+import { calculateConfluence } from "@/lib/evaluator";
 import { getLivePrices } from "@/lib/prices";
 import { getSignal } from "@/lib/signals";
 import { FACTOR_CATEGORIES, MANDATORY_FACTORS } from "@/lib/types";
@@ -29,6 +30,11 @@ export default async function SignalDetailPage({
         ? ((live.price - signal.entry) / signal.entry) * 100
         : ((signal.entry - live.price) / signal.entry) * 100
       : null;
+
+  // Kalkulasi confluence & winrate dari 20 faktor
+  const confluence = calculateConfluence(signal.factors);
+  // Gunakan winRate dari signal jika ada, fallback ke estimasi konfluensi
+  const displayWinRate = signal.winRate ?? confluence.estimatedWinRate;
 
   // Group factors by category
   const groupedFactors = FACTOR_CATEGORIES.map((cat) => ({
@@ -174,7 +180,100 @@ export default async function SignalDetailPage({
           <span>R:R {signal.riskReward.toFixed(1)}</span>
           <span className="capitalize">{signal.status}</span>
           <span>{signal.confidence}% conf</span>
+          <span
+            className={cn(
+              "rounded px-2 py-0.5 text-xs font-semibold",
+              displayWinRate >= 75
+                ? "bg-signal-long/15 text-signal-long"
+                : displayWinRate >= 65
+                  ? "bg-yellow-500/15 text-yellow-400"
+                  : "bg-signal-short/15 text-signal-short"
+            )}
+          >
+            WR {displayWinRate}%
+          </span>
         </div>
+
+        {/* Analisis Konfluensi */}
+        <section className="mb-10 rounded-xl border border-base-700 bg-base-800/30 p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-mono text-sm font-semibold uppercase tracking-wider text-ink-300">
+              Analisis Konfluensi
+            </h2>
+            <span
+              className={cn(
+                "rounded-full px-3 py-1 font-mono text-sm font-bold",
+                displayWinRate >= 75
+                  ? "bg-signal-long/15 text-signal-long"
+                  : displayWinRate >= 65
+                    ? "bg-yellow-500/15 text-yellow-400"
+                    : "bg-signal-short/15 text-signal-short"
+              )}
+            >
+              WR {displayWinRate}%
+            </span>
+          </div>
+
+          <div className="mb-4 grid grid-cols-3 gap-3 text-center font-mono text-xs">
+            <div className="rounded-lg bg-base-900/60 p-3">
+              <div className="text-ink-400">Skor</div>
+              <div
+                className={cn(
+                  "mt-1 text-base font-semibold",
+                  confluence.score > 0 ? "text-signal-long" : confluence.score < 0 ? "text-signal-short" : "text-ink-300"
+                )}
+              >
+                {confluence.score > 0 ? "+" : ""}
+                {confluence.score.toFixed(2)}
+              </div>
+            </div>
+            <div className="rounded-lg bg-base-900/60 p-3">
+              <div className="text-ink-400">Kategori Sejalan</div>
+              <div className="mt-1 text-base font-semibold text-ink-100">
+                {confluence.alignedCategories}/4
+              </div>
+            </div>
+            <div className="rounded-lg bg-base-900/60 p-3">
+              <div className="text-ink-400">Konfidence</div>
+              <div className="mt-1 text-base font-semibold text-ink-100">
+                {confluence.confidence}%
+              </div>
+            </div>
+          </div>
+
+          {/* Category breakdown bars */}
+          <div className="space-y-2">
+            {Object.entries(confluence.categoryBreakdown).map(([cat, data]) => {
+              const total = data.bullish + data.bearish + data.neutral;
+              const bullPct = total > 0 ? (data.bullish / total) * 100 : 0;
+              const bearPct = total > 0 ? (data.bearish / total) * 100 : 0;
+              return (
+                <div key={cat} className="flex items-center gap-3">
+                  <span className="w-36 shrink-0 font-mono text-[11px] text-ink-400 truncate">
+                    {cat}
+                  </span>
+                  <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-base-700">
+                    <div
+                      className="absolute left-0 top-0 h-full bg-signal-long/70"
+                      style={{ width: `${bullPct}%` }}
+                    />
+                    <div
+                      className="absolute right-0 top-0 h-full bg-signal-short/70"
+                      style={{ width: `${bearPct}%` }}
+                    />
+                  </div>
+                  <span className="w-20 shrink-0 font-mono text-[10px] text-ink-400 text-right">
+                    {data.bullish}↑ {data.bearish}↓ {data.neutral}—
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="mt-4 font-mono text-[11px] text-ink-500">
+            WR dihitung dari: 50% baseline + konfluensi skor ({confluence.score > 0 ? "+" : ""}{(Math.abs(confluence.score) * 30).toFixed(1)}pp) + keselarasan kategori ({confluence.alignedCategories} × 2.5pp). Maks 88%.
+          </p>
+        </section>
 
         {/* Thesis section */}
         <section className="mb-10">

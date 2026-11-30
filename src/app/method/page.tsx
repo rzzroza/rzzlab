@@ -101,18 +101,64 @@ export default function MethodPage() {
                 Konsistensi Risk Level (SL / TP)
               </strong>
               Level Entry, Stop Loss, dan Take Profit wajib rasional terhadap
-              bobot faktor yang dominan serta didukung konfirmasi teknikal &
+              bobot faktor yang dominan serta didukung konfirmasi teknikal &amp;
               orderflow.
             </div>
             <div className="rounded-lg border border-base-700/60 bg-base-900/50 p-4">
               <strong className="text-ink-100 block mb-1">
                 Semi-Otomatis (Keputusan 3B)
               </strong>
-              Pipeline data publik membantu menyaring kandidat & metrik secara
+              Pipeline data publik membantu menyaring kandidat &amp; metrik secara
               efisien dalam batas free-tier, dengan verifikasi akhir tetap
               mengacu ke 20 faktor.
             </div>
           </div>
+        </section>
+
+        {/* Estimasi Winrate Berbasis Konfluensi */}
+        <section className="mt-10 rounded-xl border border-accent/20 bg-accent/5 p-6">
+          <h2 className="font-mono text-base font-semibold text-ink-100">
+            Estimasi Winrate Berbasis Konfluensi
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-300">
+            Setiap sinyal memiliki estimasi <strong className="text-ink-100">winrate (WR)</strong> yang
+            dihitung secara otomatis dari skor konfluensi 20 faktor. Ini bukan janji profit —
+            melainkan ukuran seberapa kuat alignment semua faktor mendukung arah bias sinyal.
+          </p>
+
+          {/* Formula */}
+          <div className="mt-5 rounded-lg border border-base-700 bg-base-900/70 p-4 font-mono text-xs">
+            <div className="mb-2 text-ink-400 uppercase tracking-wider">Formula</div>
+            <div className="text-ink-200 leading-loose">
+              <div>Skor = Σ(bias_value × weight) / Σ(weight)</div>
+              <div className="text-ink-400 text-[11px]">— bullish = +1, neutral = 0, bearish = -1</div>
+              <div className="mt-2">WR = min(88%, 50 + |skor| × 30 + kategori_sejalan × 2.5)</div>
+            </div>
+          </div>
+
+          {/* Range tabel */}
+          <div className="mt-5 grid grid-cols-3 gap-3 text-center font-mono text-xs">
+            <div className="rounded-lg border border-signal-long/30 bg-signal-long/5 p-3">
+              <div className="text-signal-long font-semibold text-sm">≥ 75%</div>
+              <div className="mt-1 text-ink-300">Konfluensi Kuat</div>
+              <div className="mt-1 text-ink-500 text-[10px]">Setup layak entry</div>
+            </div>
+            <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 p-3">
+              <div className="text-yellow-400 font-semibold text-sm">65–74%</div>
+              <div className="mt-1 text-ink-300">Konfluensi Moderat</div>
+              <div className="mt-1 text-ink-500 text-[10px]">Entry dengan sizing lebih kecil</div>
+            </div>
+            <div className="rounded-lg border border-signal-short/30 bg-signal-short/5 p-3">
+              <div className="text-signal-short font-semibold text-sm">&lt; 65%</div>
+              <div className="mt-1 text-ink-300">Konfluensi Lemah</div>
+              <div className="mt-1 text-ink-500 text-[10px]">Tunggu / skip</div>
+            </div>
+          </div>
+
+          <p className="mt-4 font-mono text-[11px] text-ink-500">
+            Maks WR di-cap 88% — tidak ada edge yang menghasilkan 100% winrate di pasar nyata.
+            Faktor eksternal (black swan, manipulasi, berita mendadak) selalu mempengaruhi outcome.
+          </p>
         </section>
 
         {/* Target & Disclaimer */}

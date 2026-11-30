@@ -136,6 +136,30 @@
       "created_at": "2026-11-30T21:57:11.309Z",
       "sender": "ios",
       "is_cancelled": false
+    },
+    {
+      "id": "da42f90e-8e7b-4791-af9f-f851545b4554",
+      "role": "agent",
+      "content": "Your weekly Google allowance for this model is used up.\nIt comes back in about 7 days.\nTwo ways to keep going now:\n- Pick another model in the app — each family has its own allowance, and the picker shows what's left.\n- Get more from Google: https://antigravity.google/g1-upgrade",
+      "status": "error",
+      "model": "gemini-3.8-flash-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": "ee0b1510-3aed-4352-b379-dab19187fa90",
+      "created_at": "2026-11-30T21:59:09.834Z",
+      "sender": "macOS",
+      "is_cancelled": false
+    },
+    {
+      "id": "236ab1a5-fc0f-4f5e-971a-a2d4fb788c8c",
+      "role": "user",
+      "content": "Lanjutkan. Tambahkan winrate dari sinyal entry berdasarkan faktor tersebut",
+      "status": "pending",
+      "model": "claude-sonnet-4-6",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-11-30T22:03:29.929Z",
+      "sender": "ios",
+      "is_cancelled": false
     }
   ]
 }

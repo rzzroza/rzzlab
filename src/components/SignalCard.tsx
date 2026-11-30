@@ -167,9 +167,25 @@ export function SignalCard({
         {/* footer meta */}
         <div className="mt-4 flex items-center justify-between border-t border-base-700/80 pt-3 text-xs text-ink-400">
           <span className="font-mono">{signal.timeframe}</span>
-          <span className="font-mono">
-            {signal.confidence}% · R:R {signal.riskReward.toFixed(1)}
-          </span>
+          <div className="flex items-center gap-3 font-mono">
+            {signal.winRate != null && (
+              <span
+                className={cn(
+                  "rounded px-1.5 py-0.5 font-semibold",
+                  signal.winRate >= 75
+                    ? "bg-signal-long/15 text-signal-long"
+                    : signal.winRate >= 65
+                      ? "bg-yellow-500/15 text-yellow-400"
+                      : "bg-signal-short/15 text-signal-short"
+                )}
+              >
+                WR {signal.winRate}%
+              </span>
+            )}
+            <span>
+              {signal.confidence}% · R:R {signal.riskReward.toFixed(1)}
+            </span>
+          </div>
         </div>
       </Link>
     </motion.article>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { SignalCard } from "@/components/SignalCard";
+import { getLiveFearAndGreed } from "@/lib/evaluator";
 import { getLivePrices } from "@/lib/prices";
 import { getActiveSignals } from "@/lib/signals";
 import { isSupabaseConfigured } from "@/lib/supabase";
@@ -25,7 +26,10 @@ export default async function HomePage({
           )
         : allActive;
 
-  const prices = await getLivePrices(allActive.map((s) => s.symbol));
+  const [prices, fng] = await Promise.all([
+    getLivePrices(allActive.map((s) => s.symbol)),
+    getLiveFearAndGreed(),
+  ]);
   const hasLive = Object.keys(prices).length > 0;
   const sources = new Set(
     Object.values(prices).map((p) => p.source).filter(Boolean)
@@ -55,6 +59,26 @@ export default async function HomePage({
             Bukan saran keuangan. Selalu kelola risiko sendiri.
           </p>
         </section>
+
+        {/* Fear & Greed Banner */}
+        {fng && (
+          <div
+            className={cn(
+              "mb-6 flex items-center justify-between rounded-lg border px-4 py-2.5 font-mono text-xs",
+              fng.value <= 25
+                ? "border-signal-short/30 bg-signal-short/5 text-signal-short"
+                : fng.value >= 75
+                  ? "border-signal-long/30 bg-signal-long/5 text-signal-long"
+                  : "border-base-700 bg-base-800/50 text-ink-300"
+            )}
+          >
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+              Fear &amp; Greed Index · {fng.value} · {fng.classification}
+            </span>
+            <span className="text-ink-500">BTC Crypto · Alternative.me</span>
+          </div>
+        )}
 
         {/* Interactive Filter Tabs */}
         <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
