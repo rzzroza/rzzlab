@@ -4,9 +4,12 @@ import { Header } from "@/components/Header";
 import { FactorBadge } from "@/components/FactorBadge";
 import { getLivePrices } from "@/lib/prices";
 import { getSignal } from "@/lib/signals";
+import { FACTOR_CATEGORIES, MANDATORY_FACTORS } from "@/lib/types";
 import { cn, formatPrice, formatTimeAgo } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+const defMap = new Map(MANDATORY_FACTORS.map((d) => [d.key, d]));
 
 export default async function SignalDetailPage({
   params,
@@ -25,15 +28,29 @@ export default async function SignalDetailPage({
       ? ((live.price - signal.entry) / signal.entry) * 100
       : null;
 
+  // Group factors by category
+  const groupedFactors = FACTOR_CATEGORIES.map((cat) => ({
+    category: cat,
+    factors: signal.factors.filter((f) => {
+      const def = defMap.get(f.key);
+      return (f.category || def?.category) === cat;
+    }),
+  })).filter((g) => g.factors.length > 0);
+
+  const uncategorized = signal.factors.filter((f) => {
+    const def = defMap.get(f.key);
+    return !f.category && !def?.category;
+  });
+
   return (
     <>
       <Header />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
         <Link
           href="/"
-          className="mb-6 inline-flex items-center gap-1 text-sm text-ink-400 transition-colors hover:text-ink-200"
+          className="mb-6 inline-flex items-center gap-1 font-mono text-xs text-ink-400 transition-colors hover:text-ink-200"
         >
-          ← Back to signals
+          ← Kembali ke feed
         </Link>
 
         <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
@@ -46,16 +63,16 @@ export default async function SignalDetailPage({
                   : "bg-signal-short/15 text-signal-short"
               )}
             >
-              {signal.symbol}
+              {signal.symbol.slice(0, 3)}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight">
+                <h1 className="text-2xl font-semibold tracking-tight text-ink-100 sm:text-3xl">
                   {signal.symbol}
                 </h1>
                 <span
                   className={cn(
-                    "rounded px-2 py-0.5 font-mono text-xs font-medium uppercase",
+                    "rounded px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-wider",
                     isLong
                       ? "bg-signal-long/20 text-signal-long"
                       : "bg-signal-short/20 text-signal-short"
@@ -75,7 +92,7 @@ export default async function SignalDetailPage({
                 </div>
                 <div
                   className={cn(
-                    "mt-0.5",
+                    "mt-0.5 text-xs",
                     live.change24h != null && live.change24h >= 0
                       ? "text-signal-long"
                       : "text-signal-short"
@@ -98,11 +115,6 @@ export default async function SignalDetailPage({
                     {vsEntry.toFixed(2)}% vs entry
                   </div>
                 )}
-                {live.source && (
-                  <div className="mt-1 text-[10px] uppercase tracking-wider text-ink-400">
-                    {live.source}
-                  </div>
-                )}
               </>
             ) : (
               <>
@@ -115,6 +127,7 @@ export default async function SignalDetailPage({
           </div>
         </div>
 
+        {/* Level Box Grid */}
         <section className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {live && (
             <div className="rounded-lg border border-accent/30 bg-accent/5 p-4">
@@ -122,7 +135,7 @@ export default async function SignalDetailPage({
                 Live
               </div>
               <div className="mt-1 font-mono text-lg font-medium text-ink-100">
-                {formatPrice(live.price)}
+                ${formatPrice(live.price)}
               </div>
             </div>
           )}
@@ -153,6 +166,7 @@ export default async function SignalDetailPage({
           ))}
         </section>
 
+        {/* Meta badges */}
         <div className="mb-8 flex flex-wrap gap-6 font-mono text-sm text-ink-300">
           <span>TF {signal.timeframe}</span>
           <span>R:R {signal.riskReward.toFixed(1)}</span>
@@ -160,41 +174,119 @@ export default async function SignalDetailPage({
           <span>{signal.confidence}% conf</span>
         </div>
 
+        {/* Thesis section */}
         <section className="mb-10">
-          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-ink-400">
-            Thesis
+          <h2 className="mb-3 font-mono text-sm font-semibold uppercase tracking-wider text-ink-400">
+            Thesis Analisis
           </h2>
-          <p className="text-base leading-relaxed text-ink-200">{signal.summary}</p>
+          <p className="rounded-lg border border-base-700/80 bg-base-800/40 p-4 text-sm leading-relaxed text-ink-200 sm:text-base">
+            {signal.summary}
+          </p>
         </section>
 
-        <section>
-          <h2 className="mb-4 text-sm font-medium uppercase tracking-wider text-ink-400">
-            Factor breakdown
-          </h2>
-          <div className="space-y-3">
-            {signal.factors.map((f) => (
-              <div
-                key={f.key}
-                className="flex flex-col gap-2 rounded-lg border border-base-700 bg-base-800/40 p-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="flex items-center gap-3">
-                  <FactorBadge factor={f} />
-                  <span className="font-mono text-xs text-ink-400">
-                    weight {(f.weight * 100).toFixed(0)}%
-                  </span>
-                </div>
-                <p className="text-sm text-ink-300 sm:max-w-md sm:text-right">
-                  {f.note}
-                </p>
-              </div>
-            ))}
+        {/* Factor Breakdown by 20 Factors */}
+        <section className="space-y-6">
+          <div className="flex items-center justify-between border-b border-base-700 pb-3">
+            <h2 className="font-mono text-sm font-semibold uppercase tracking-wider text-ink-300">
+              Breakdown Faktor ({signal.factors.length} Terdaftar)
+            </h2>
+            <Link
+              href="/method"
+              className="font-mono text-xs text-accent hover:underline"
+            >
+              Lihat 20 Faktor Wajib →
+            </Link>
           </div>
+
+          {groupedFactors.length > 0 ? (
+            <div className="space-y-8">
+              {groupedFactors.map((g) => (
+                <div key={g.category} className="space-y-3">
+                  <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-400">
+                    {g.category}
+                  </h3>
+                  <div className="space-y-2.5">
+                    {g.factors.map((f) => {
+                      const def = defMap.get(f.key);
+                      return (
+                        <div
+                          key={f.key}
+                          className="flex flex-col gap-2 rounded-lg border border-base-700/80 bg-base-800/40 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            {def && (
+                              <span className="font-mono text-[11px] text-ink-400">
+                                #{String(def.num).padStart(2, "0")}
+                              </span>
+                            )}
+                            <FactorBadge factor={f} />
+                            <span className="font-mono text-[11px] text-ink-400">
+                              w: {Math.round(f.weight * 100)}%
+                            </span>
+                          </div>
+                          <p className="text-xs text-ink-300 sm:max-w-md sm:text-right">
+                            {f.note}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+
+              {uncategorized.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-400">
+                    Konfirmasi Tambahan
+                  </h3>
+                  <div className="space-y-2.5">
+                    {uncategorized.map((f) => (
+                      <div
+                        key={f.key}
+                        className="flex flex-col gap-2 rounded-lg border border-base-700/80 bg-base-800/40 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <FactorBadge factor={f} />
+                          <span className="font-mono text-[11px] text-ink-400">
+                            w: {Math.round(f.weight * 100)}%
+                          </span>
+                        </div>
+                        <p className="text-xs text-ink-300 sm:max-w-md sm:text-right">
+                          {f.note}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {signal.factors.map((f) => (
+                <div
+                  key={f.key}
+                  className="flex flex-col gap-2 rounded-lg border border-base-700 bg-base-800/40 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <FactorBadge factor={f} />
+                    <span className="font-mono text-xs text-ink-400">
+                      weight {(f.weight * 100).toFixed(0)}%
+                    </span>
+                  </div>
+                  <p className="text-sm text-ink-300 sm:max-w-md sm:text-right">
+                    {f.note}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
-        <div className="mt-12 rounded-lg border border-base-700 bg-base-800/30 p-4 text-sm text-ink-400">
+        <div className="mt-12 rounded-lg border border-base-700 bg-base-800/30 p-4 text-xs leading-relaxed text-ink-400">
           <strong className="text-ink-300">Disclaimer:</strong> Ini bukan saran
           investasi. Sinyal bersifat edukatif / informatif. Harga live dari
-          Binance (fallback CoinGecko). Trading crypto berisiko tinggi.
+          Binance (fallback CoinGecko). Trading crypto berisiko tinggi. Selalu
+          gunakan risk management mandiri.
         </div>
       </main>
     </>

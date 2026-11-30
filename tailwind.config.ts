@@ -27,6 +27,10 @@ const config: Config = {
           short: "#ff4d4d",
           neutral: "#f0a500",
         },
+        accent: {
+          DEFAULT: "#00e5ff",
+          muted: "#00a3b8",
+        },
       },
       fontFamily: {
         sans: ["var(--font-plex-sans)", "system-ui", "sans-serif"],

@@ -20,8 +20,10 @@ export async function getActiveSignals(): Promise<Signal[]> {
     .eq("status", "active")
     .order("created_at", { ascending: false });
 
-  if (error || !data) {
-    console.error("[signals] Supabase error, falling back to mock:", error?.message);
+  if (error || !data || data.length === 0) {
+    if (error) {
+      console.error("[signals] Supabase error, falling back to mock:", error?.message);
+    }
     return MOCK_SIGNALS.filter((s) => s.status === "active");
   }
 

@@ -31,8 +31,8 @@ export default async function HomePage() {
             Active signals
           </h1>
           <p className="mt-2 text-ink-300">
-            Entry, SL, TP untuk BTC dan top crypto. Setiap sinyal punya breakdown
-            teknikal, orderflow, on-chain, liquidity, dan makro.
+            Entry, SL, TP untuk BTC dan top crypto berdasarkan kerangka 20
+            faktor pergerakan pasar wajib + harga live.
           </p>
           <p className="mt-1 text-sm text-ink-400">
             Bukan saran keuangan. Selalu kelola risiko sendiri.

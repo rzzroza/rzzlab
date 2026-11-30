@@ -17,7 +17,7 @@ const SYMBOL_TO_ID: Record<string, string> = {
   DOT: "polkadot",
   LINK: "chainlink",
   MATIC: "matic-network",
-  POL: "matic-network",
+  POL: "polygon-ecosystem-token",
   TRX: "tron",
   LTC: "litecoin",
   BCH: "bitcoin-cash",
@@ -36,11 +36,47 @@ const SYMBOL_TO_ID: Record<string, string> = {
   ICP: "internet-computer",
   AAVE: "aave",
   MKR: "maker",
+  RENDER: "render-token",
+  FET: "fetch-ai",
+  TAO: "bittensor",
+  KAS: "kaspa",
+  TIA: "celestia",
+  SEI: "sei-network",
+  STX: "blockstack",
+  IMX: "immutable-x",
+  RUNE: "thorchain",
+  FTM: "fantom",
+  ALGO: "algorand",
+  HBAR: "hedera-hashgraph",
+  VET: "vechain",
+  XLM: "stellar",
+  ETC: "ethereum-classic",
+  XMR: "monero",
+  GRT: "the-graph",
+  PYTH: "pyth-network",
+  WLD: "worldcoin-wld",
+  JUP: "jupiter-exchange-solana",
+  BONK: "bonk",
+  WIF: "dogwifcoin",
+  FLOKI: "floki",
+  ONDO: "ondo-finance",
+  PENDLE: "pendle",
+  ENA: "ethena",
+  CRV: "curve-dao-token",
+  SNX: "havven",
+  LDO: "lido-dao",
+  DYDX: "dydx-chain",
+  BLUR: "blur",
 };
 
-const ID_TO_SYMBOL = Object.fromEntries(
-  Object.entries(SYMBOL_TO_ID).map(([sym, id]) => [id, sym])
-) as Record<string, string>;
+// Inverted map supporting multiple symbols pointing to the same id
+const ID_TO_SYMBOLS: Record<string, string[]> = {};
+for (const [sym, id] of Object.entries(SYMBOL_TO_ID)) {
+  if (!ID_TO_SYMBOLS[id]) {
+    ID_TO_SYMBOLS[id] = [];
+  }
+  ID_TO_SYMBOLS[id].push(sym);
+}
 
 function apiBase(): string {
   return process.env.COINGECKO_API_KEY
@@ -58,10 +94,10 @@ function headers(): HeadersInit {
 export async function getLivePrices(
   symbols: string[]
 ): Promise<Record<string, LivePrice>> {
-  const unique = [...new Set(symbols.map((s) => s.toUpperCase()))];
-  const ids = unique
-    .map((s) => SYMBOL_TO_ID[s])
-    .filter(Boolean) as string[];
+  const unique = Array.from(new Set(symbols.map((s) => s.toUpperCase())));
+  const ids = Array.from(
+    new Set(unique.map((s) => SYMBOL_TO_ID[s]).filter(Boolean) as string[])
+  );
 
   if (ids.length === 0) return {};
 
@@ -91,16 +127,18 @@ export async function getLivePrices(
     const out: Record<string, LivePrice> = {};
 
     for (const [id, row] of Object.entries(data)) {
-      const symbol = ID_TO_SYMBOL[id];
-      if (!symbol || typeof row.usd !== "number") continue;
-      out[symbol] = {
-        symbol,
-        price: row.usd,
-        change24h:
-          typeof row.usd_24h_change === "number" ? row.usd_24h_change : null,
-        updatedAt: now,
-        source: "coingecko",
-      };
+      const syms = ID_TO_SYMBOLS[id];
+      if (!syms || typeof row.usd !== "number") continue;
+      for (const symbol of syms) {
+        out[symbol] = {
+          symbol,
+          price: row.usd,
+          change24h:
+            typeof row.usd_24h_change === "number" ? row.usd_24h_change : null,
+          updatedAt: now,
+          source: "coingecko",
+        };
+      }
     }
 
     return out;

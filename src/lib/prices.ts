@@ -15,7 +15,7 @@ export type { LivePrice };
 export async function getLivePrices(
   symbols: string[]
 ): Promise<Record<string, LivePrice>> {
-  const unique = [...new Set(symbols.map((s) => s.toUpperCase()))];
+  const unique = Array.from(new Set(symbols.map((s) => s.toUpperCase())));
   if (unique.length === 0) return {};
 
   const binance = await getBinancePrices(unique);

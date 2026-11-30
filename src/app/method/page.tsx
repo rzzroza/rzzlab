@@ -1,63 +1,134 @@
 import { Header } from "@/components/Header";
-
-const factors = [
-  {
-    title: "Technical",
-    desc: "Struktur harga, support/resistance, momentum, volume profile, multi-timeframe confluence.",
-  },
-  {
-    title: "Orderflow",
-    desc: "Delta, CVD, absorption, aggressive buy/sell, footprint, liquidity grabs.",
-  },
-  {
-    title: "On-chain",
-    desc: "Exchange flows, whale activity, active addresses, realized profit/loss, MVRV-style metrics.",
-  },
-  {
-    title: "Liquidity",
-    desc: "Order book depth, liquidity voids, stop clusters, funding & open interest.",
-  },
-  {
-    title: "Macro",
-    desc: "Global liquidity, interest rates, yields, inflation, unemployment, risk appetite.",
-  },
-  {
-    title: "Squeeze & BTC.D",
-    desc: "Short/long squeeze potential, Bitcoin dominance shift, alt relative strength.",
-  },
-];
+import { FACTOR_CATEGORIES, MANDATORY_FACTORS } from "@/lib/types";
 
 export default function MethodPage() {
   return (
     <>
       <Header />
-      <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink-100">
-          How signals are built
-        </h1>
-        <p className="mt-3 text-ink-300 leading-relaxed">
-          Setiap sinyal di rzzLAB bukan hasil satu indikator. Kami gabungkan
-          beberapa lensa supaya konteks lebih lengkap — meski di free tier data
-          masih terbatas dan sebagian masih mock.
-        </p>
-
-        <div className="mt-10 space-y-6">
-          {factors.map((f) => (
-            <div key={f.title} className="border-l-2 border-base-600 pl-4">
-              <h2 className="font-medium text-ink-100">{f.title}</h2>
-              <p className="mt-1 text-sm text-ink-300">{f.desc}</p>
-            </div>
-          ))}
+      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+        {/* Title & Philosophy */}
+        <div className="border-b border-base-700 pb-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-base-700 bg-base-800/60 px-3 py-1 font-mono text-xs text-ink-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-signal-long animate-pulse" />
+            Metodologi Analisis
+          </div>
+          <h1 className="mt-4 font-mono text-2xl font-semibold tracking-tight text-ink-100 sm:text-3xl">
+            20 Faktor Wajib Analisis
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-300 sm:text-base">
+            Setiap sinyal entry di <strong className="text-ink-100">rzzLAB</strong>{" "}
+            wajib dibentuk dari kerangka 20 faktor pergerakan pasar di bawah ini.
+            Tidak ada sinyal yang dipublikasikan hanya berdasarkan chart teknikal
+            semata tanpa mempertimbangkan gambaran makro, suplai, likuiditas, dan
+            psikologi pasar.
+          </p>
         </div>
 
-        <div className="mt-12 rounded-lg border border-base-700 bg-base-800/40 p-5 text-sm text-ink-300">
-          <p className="font-medium text-ink-100">Catatan penting</p>
-          <ul className="mt-2 list-disc space-y-1 pl-4">
-            <li>Ini bukan financial advice.</li>
-            <li>Free tier = data & frekuensi update terbatas.</li>
-            <li>Selalu pakai position sizing & risk management sendiri.</li>
-            <li>MVP saat ini memakai mock data realistis untuk struktur UI.</li>
-          </ul>
+        {/* 20 Factors Grid grouped by 4 categories */}
+        <div className="mt-10 space-y-12">
+          {FACTOR_CATEGORIES.map((category, catIndex) => {
+            const factors = MANDATORY_FACTORS.filter(
+              (f) => f.category === category
+            );
+            return (
+              <section key={category} className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-6 w-6 items-center justify-center rounded border border-base-600 bg-base-850 font-mono text-xs font-semibold text-ink-200">
+                    {catIndex + 1}
+                  </span>
+                  <h2 className="font-mono text-base font-semibold tracking-tight text-ink-100 uppercase">
+                    {category}
+                  </h2>
+                  <span className="h-px flex-1 bg-base-750/70" />
+                  <span className="font-mono text-xs text-ink-400">
+                    {factors.length} faktor
+                  </span>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {factors.map((f) => (
+                    <div
+                      key={f.key}
+                      className="group rounded-lg border border-base-700/80 bg-base-800/40 p-4 transition-colors hover:border-base-600 hover:bg-base-800/70"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-medium text-ink-400">
+                            #{String(f.num).padStart(2, "0")}
+                          </span>
+                          <h3 className="font-medium text-ink-100 text-sm">
+                            {f.label}
+                          </h3>
+                        </div>
+                        <span className="font-mono text-[10px] text-ink-400 uppercase tracking-wider">
+                          {f.key}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-ink-300">
+                        {f.desc}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+
+        {/* Cara Dipakai di Produk */}
+        <section className="mt-14 rounded-xl border border-base-700 bg-base-800/30 p-6">
+          <h2 className="font-mono text-base font-semibold text-ink-100">
+            Cara 20 Faktor Diterapkan pada Sinyal
+          </h2>
+          <div className="mt-4 grid gap-4 text-xs leading-relaxed text-ink-300 sm:grid-cols-2">
+            <div className="rounded-lg border border-base-700/60 bg-base-900/50 p-4">
+              <strong className="text-ink-100 block mb-1">
+                Breakdown Faktor Transparan
+              </strong>
+              Setiap sinyal entry menyimpan bobot (weight), arah bias (bullish /
+              bearish / neutral), dan catatan singkat evaluasi per faktor.
+            </div>
+            <div className="rounded-lg border border-base-700/60 bg-base-900/50 p-4">
+              <strong className="text-ink-100 block mb-1">
+                Netral Bukan Diabaikan
+              </strong>
+              Faktor yang tidak material untuk setup tertentu tetap ditandai{" "}
+              <span className="text-signal-neutral font-mono">neutral</span>{" "}
+              beserta alasannya, bukan diabaikan diam-diam.
+            </div>
+            <div className="rounded-lg border border-base-700/60 bg-base-900/50 p-4">
+              <strong className="text-ink-100 block mb-1">
+                Konsistensi Risk Level (SL / TP)
+              </strong>
+              Level Entry, Stop Loss, dan Take Profit wajib rasional terhadap
+              bobot faktor yang dominan serta didukung konfirmasi teknikal &
+              orderflow.
+            </div>
+            <div className="rounded-lg border border-base-700/60 bg-base-900/50 p-4">
+              <strong className="text-ink-100 block mb-1">
+                Semi-Otomatis (Keputusan 3B)
+              </strong>
+              Pipeline data publik membantu menyaring kandidat & metrik secara
+              efisien dalam batas free-tier, dengan verifikasi akhir tetap
+              mengacu ke 20 faktor.
+            </div>
+          </div>
+        </section>
+
+        {/* Target & Disclaimer */}
+        <div className="mt-10 rounded-lg border border-base-700/70 bg-base-900/60 p-4 font-mono text-xs text-ink-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-base-800 pb-3 text-ink-300">
+            <span>Target: Top ~250 crypto</span>
+            <span>Akses: 100% Publik (Tanpa Login)</span>
+            <span>Budget: Rp 0 (Free-tier stack)</span>
+          </div>
+          <p className="mt-3 leading-relaxed">
+            <strong className="text-ink-200">Disclaimer:</strong> Semua sinyal
+            dan analisis di rzzLAB bersifat edukatif & informatif, bukan nasihat
+            keuangan atau ajakan investasi. Perdagangan aset crypto memiliki
+            risiko volatilitas tinggi. Selalu kelola risiko dan ukuran posisi Anda
+            secara mandiri.
+          </p>
         </div>
       </main>
     </>

@@ -27,7 +27,7 @@ const BASE =
 export async function getBinancePrices(
   symbols: string[]
 ): Promise<Record<string, LivePrice>> {
-  const unique = [...new Set(symbols.map((s) => s.toUpperCase()))];
+  const unique = Array.from(new Set(symbols.map((s) => s.toUpperCase())));
   if (unique.length === 0) return {};
 
   const pairs = unique.map(toPair);

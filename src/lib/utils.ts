@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatPrice(value: number, symbol = ""): string {
+export function formatPrice(value: number): string {
   if (value >= 1000) {
     return value.toLocaleString("en-US", {
       maximumFractionDigits: 0,

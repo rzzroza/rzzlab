@@ -21,6 +21,14 @@ export function SignalCard({
       ? ((live.price - signal.entry) / signal.entry) * 100
       : null;
 
+  const topFactors = [...signal.factors]
+    .sort((a, b) => {
+      if (a.bias !== "neutral" && b.bias === "neutral") return -1;
+      if (a.bias === "neutral" && b.bias !== "neutral") return 1;
+      return b.weight - a.weight;
+    })
+    .slice(0, 4);
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 16 }}
@@ -146,12 +154,12 @@ export function SignalCard({
 
         {/* factors */}
         <div className="flex flex-wrap gap-1.5">
-          {signal.factors.slice(0, 4).map((f) => (
+          {topFactors.map((f) => (
             <FactorBadge key={f.key} factor={f} />
           ))}
           {signal.factors.length > 4 && (
-            <span className="self-center text-xs text-ink-400">
-              +{signal.factors.length - 4}
+            <span className="self-center font-mono text-[11px] text-ink-400">
+              +{signal.factors.length - 4} faktor
             </span>
           )}
         </div>
