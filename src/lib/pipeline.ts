@@ -14,13 +14,47 @@ import {
   type Signal,
 } from "./types";
 
-const WATCHLIST = ["BTC", "ETH", "SOL", "BNB"] as const;
+/** Majors + liquid alts with CoinGecko/Binance coverage (free-tier safe) */
+const WATCHLIST = [
+  "BTC",
+  "ETH",
+  "SOL",
+  "BNB",
+  "XRP",
+  "ADA",
+  "AVAX",
+  "DOGE",
+  "LINK",
+  "DOT",
+  "SUI",
+  "NEAR",
+  "TON",
+  "ARB",
+  "OP",
+  "APT",
+  "ATOM",
+  "LTC",
+] as const;
 
 const NAMES: Record<string, string> = {
   BTC: "Bitcoin",
   ETH: "Ethereum",
   SOL: "Solana",
   BNB: "BNB",
+  XRP: "XRP",
+  ADA: "Cardano",
+  AVAX: "Avalanche",
+  DOGE: "Dogecoin",
+  LINK: "Chainlink",
+  DOT: "Polkadot",
+  SUI: "Sui",
+  NEAR: "NEAR Protocol",
+  TON: "Toncoin",
+  ARB: "Arbitrum",
+  OP: "Optimism",
+  APT: "Aptos",
+  ATOM: "Cosmos",
+  LTC: "Litecoin",
 };
 
 /** Min estimated winrate to auto-publish a candidate */
@@ -41,10 +75,6 @@ function factor(
   return { key, label, bias, note, weight, category };
 }
 
-/**
- * Build the mandatory 20-factor set from public signals (F&G, 24h change, symbol heuristics).
- * Factors that cannot be measured live stay neutral with an explicit reason (not omitted).
- */
 function buildFactors(
   symbol: string,
   change24h: number | null,
@@ -88,6 +118,10 @@ function buildFactors(
   const isEth = symbol === "ETH";
   const isSol = symbol === "SOL";
   const isBnb = symbol === "BNB";
+  const isL2 = ["ARB", "OP"].includes(symbol);
+  const isHighBeta = ["SOL", "SUI", "NEAR", "APT", "AVAX", "DOGE"].includes(
+    symbol
+  );
 
   const out: Factor[] = [];
 
@@ -125,13 +159,13 @@ function buildFactors(
           factor(
             def.key,
             def.label,
-            isBtc || isSol ? "bullish" : "neutral",
+            isBtc || isHighBeta ? "bullish" : "neutral",
             isBtc
               ? "Siklus pasca-halving menekan emisi harian penambang"
-              : isSol
-                ? "Spillover likuiditas high-beta dari siklus BTC sering menguntungkan SOL"
+              : isHighBeta
+                ? "Spillover likuiditas high-beta dari siklus BTC sering menguntungkan alt likuid"
                 : "Dampak tidak langsung / netral untuk setup ini",
-            isBtc ? 0.7 : isSol ? 0.6 : 0.45,
+            isBtc ? 0.7 : isHighBeta ? 0.58 : 0.45,
             cat
           )
         );
@@ -141,11 +175,11 @@ function buildFactors(
           factor(
             def.key,
             def.label,
-            isBtc ? "bullish" : "neutral",
-            isBtc
-              ? "Hashrate tinggi historis mendukung floor biaya produksi (estimasi free-tier)"
+            isBtc || symbol === "LTC" || symbol === "DOGE" ? "bullish" : "neutral",
+            isBtc || symbol === "LTC" || symbol === "DOGE"
+              ? "Aset terkait PoW — hashrate/biaya produksi relevan secara struktural"
               : "Aset PoS / non-PoW — faktor mining tidak relevan",
-            isBtc ? 0.68 : 0.3,
+            isBtc ? 0.68 : symbol === "LTC" || symbol === "DOGE" ? 0.5 : 0.3,
             cat
           )
         );
@@ -155,15 +189,19 @@ function buildFactors(
           factor(
             def.key,
             def.label,
-            isBnb || isSol ? "bullish" : isEth ? momBias : "neutral",
+            isBnb || isSol || symbol === "BNB"
+              ? "bullish"
+              : isEth || isL2
+                ? momBias
+                : "neutral",
             isBnb
               ? "Auto-Burn kuartalan BNB memangkas suplai menuju target jangka panjang"
               : isSol
                 ? "Fee burn proporsional aktivitas jaringan Solana"
-                : isEth
-                  ? "EIP-1559 burn bergantung gas L1; migrasi L2 bisa menekan burn"
-                  : "Tidak ada mekanisme burn material",
-            isBnb ? 0.85 : isSol ? 0.72 : isEth ? 0.65 : 0.4,
+                : isEth || isL2
+                  ? "Fee burn / L2 economics bergantung aktivitas; migrasi fee antar layer"
+                  : "Tidak ada mekanisme burn material yang diukur free-tier",
+            isBnb ? 0.85 : isSol ? 0.72 : isEth || isL2 ? 0.6 : 0.4,
             cat
           )
         );
@@ -173,11 +211,11 @@ function buildFactors(
           factor(
             def.key,
             def.label,
-            isSol ? "bullish" : "neutral",
-            isSol
-              ? "Roadmap client (Firedancer dll.) mendukung throughput jangka panjang"
+            isSol || symbol === "SUI" || symbol === "APT" ? "bullish" : "neutral",
+            isSol || symbol === "SUI" || symbol === "APT"
+              ? "Roadmap throughput / parallel execution mendukung utility jangka panjang"
               : "Tidak ada upgrade disruptive yang terukur dari data publik saat ini",
-            isSol ? 0.7 : 0.45,
+            isSol || symbol === "SUI" || symbol === "APT" ? 0.68 : 0.45,
             cat
           )
         );
@@ -211,11 +249,13 @@ function buildFactors(
           factor(
             def.key,
             def.label,
-            isBtc ? "bullish" : "neutral",
+            isBtc || symbol === "XRP" ? "bullish" : "neutral",
             isBtc
               ? "Kerangka ETF spot BTC global relatif matang dibanding alt"
-              : "Regulasi spesifik aset tidak diverifikasi otomatis — netral",
-            isBtc ? 0.7 : 0.5,
+              : symbol === "XRP"
+                ? "Kejelasan regulasi historis XRP mengurangi uncertainty legal relatif"
+                : "Regulasi spesifik aset tidak diverifikasi otomatis — netral",
+            isBtc ? 0.7 : symbol === "XRP" ? 0.62 : 0.5,
             cat
           )
         );
@@ -253,11 +293,13 @@ function buildFactors(
           factor(
             def.key,
             def.label,
-            isBtc ? "bullish" : "neutral",
+            isBtc || symbol === "LINK" ? "bullish" : "neutral",
             isBtc
               ? "Treasury korporasi publik historis fokus BTC"
-              : "Adopsi korporasi tidak diverifikasi otomatis — netral",
-            isBtc ? 0.65 : 0.45,
+              : symbol === "LINK"
+                ? "Oracle enterprise / data feeds — utility institusi on-chain"
+                : "Adopsi korporasi tidak diverifikasi otomatis — netral",
+            isBtc ? 0.65 : symbol === "LINK" ? 0.62 : 0.45,
             cat
           )
         );
@@ -293,7 +335,7 @@ function buildFactors(
             def.key,
             def.label,
             "neutral",
-            "Majors sudah listed global — faktor listing jenuh",
+            "Aset di watchlist sudah liquid di bursa utama — listing jenuh",
             0.35,
             cat
           )
@@ -349,15 +391,23 @@ function buildFactors(
           factor(
             def.key,
             def.label,
-            isSol ? "bullish" : isEth ? "neutral" : isBtc ? "bullish" : "neutral",
-            isSol
-              ? "Solana sering memimpin aktivitas DEX/DAU di kelas smart-contract (perlu verifikasi TVL berkala)"
+            isSol || isL2 || symbol === "SUI" || symbol === "AVAX"
+              ? "bullish"
               : isEth
-                ? "TVL L1 vs L2 bergeser — utility tersebar, netral untuk edge jangka pendek"
+                ? "neutral"
                 : isBtc
-                  ? "Utilitas settlement + Lightning stabil sebagai base layer"
-                  : "Utilitas ekosistem exchange-centric",
-            isSol ? 0.82 : isBtc ? 0.65 : 0.55,
+                  ? "bullish"
+                  : "neutral",
+            isSol || symbol === "SUI" || symbol === "AVAX"
+              ? "Aktivitas smart-contract / L1 alternatif sering memimpin kategori throughput"
+              : isL2
+                ? "L2 menampung migrasi aktivitas dari L1 — utility fee capture bergeser"
+                : isEth
+                  ? "TVL L1 vs L2 bergeser — utility tersebar"
+                  : isBtc
+                    ? "Utilitas settlement + Lightning stabil sebagai base layer"
+                    : "Utility dinilai netral tanpa metrik TVL live",
+            isSol || symbol === "SUI" ? 0.8 : isL2 || symbol === "AVAX" ? 0.7 : isBtc ? 0.65 : 0.55,
             cat
           )
         );
@@ -383,33 +433,23 @@ function levelsFromPrice(
   price: number,
   direction: Direction
 ): { entry: number; stopLoss: number; takeProfit: number[]; riskReward: number } {
-  // Simple ATR-less structure: ~2.5% risk, ~2.5 R:R to TP1
   const riskPct = 0.025;
-  const rewardPct = 0.0625; // ~2.5 R
+  const rewardPct = 0.0625;
+  const digits = price >= 100 ? 0 : price >= 1 ? 4 : 6;
   if (direction === "LONG") {
     const entry = price;
-    const stopLoss = +(entry * (1 - riskPct)).toFixed(price >= 100 ? 0 : 4);
-    const tp1 = +(entry * (1 + rewardPct)).toFixed(price >= 100 ? 0 : 4);
-    const tp2 = +(entry * (1 + rewardPct * 1.5)).toFixed(price >= 100 ? 0 : 4);
-    const tp3 = +(entry * (1 + rewardPct * 2)).toFixed(price >= 100 ? 0 : 4);
-    return {
-      entry,
-      stopLoss,
-      takeProfit: [tp1, tp2, tp3],
-      riskReward: 2.5,
-    };
+    const stopLoss = +((entry * (1 - riskPct)).toFixed(digits));
+    const tp1 = +((entry * (1 + rewardPct)).toFixed(digits));
+    const tp2 = +((entry * (1 + rewardPct * 1.5)).toFixed(digits));
+    const tp3 = +((entry * (1 + rewardPct * 2)).toFixed(digits));
+    return { entry, stopLoss, takeProfit: [tp1, tp2, tp3], riskReward: 2.5 };
   }
   const entry = price;
-  const stopLoss = +(entry * (1 + riskPct)).toFixed(price >= 100 ? 0 : 4);
-  const tp1 = +(entry * (1 - rewardPct)).toFixed(price >= 100 ? 0 : 4);
-  const tp2 = +(entry * (1 - rewardPct * 1.5)).toFixed(price >= 100 ? 0 : 4);
-  const tp3 = +(entry * (1 - rewardPct * 2)).toFixed(price >= 100 ? 0 : 4);
-  return {
-    entry,
-    stopLoss,
-    takeProfit: [tp1, tp2, tp3],
-    riskReward: 2.5,
-  };
+  const stopLoss = +((entry * (1 + riskPct)).toFixed(digits));
+  const tp1 = +((entry * (1 - rewardPct)).toFixed(digits));
+  const tp2 = +((entry * (1 - rewardPct * 1.5)).toFixed(digits));
+  const tp3 = +((entry * (1 - rewardPct * 2)).toFixed(digits));
+  return { entry, stopLoss, takeProfit: [tp1, tp2, tp3], riskReward: 2.5 };
 }
 
 export type PipelineCandidate = Signal & {
@@ -460,7 +500,6 @@ export async function runSemiAutoPipeline(options?: {
             ? "SHORT"
             : "LONG";
 
-    // Re-score if direction forced from neutral
     const levels = levelsFromPrice(live.price, direction);
     const publishReady =
       Math.abs(confluence.score) >= MIN_ABS_SCORE &&
@@ -510,7 +549,6 @@ export async function runSemiAutoPipeline(options?: {
     }
 
     if (publish && admin) {
-      // Avoid flooding: skip if active signal already exists for symbol
       const { data: existing } = await admin
         .from("signals")
         .select("id")
@@ -549,3 +587,5 @@ export async function runSemiAutoPipeline(options?: {
 
   return { candidates, published, skipped, dryRun, errors };
 }
+
+export { WATCHLIST };

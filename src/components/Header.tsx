@@ -1,8 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export function Header() {
+  const pathname = usePathname();
+
+  const linkClass = (href: string) =>
+    cn(
+      "transition-colors",
+      pathname === href || (href !== "/" && pathname?.startsWith(href))
+        ? "text-ink-100"
+        : "text-ink-300 hover:text-ink-100"
+    );
+
   return (
     <header className="sticky top-0 z-50 border-b border-base-700/60 bg-base-900/90 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -15,17 +27,14 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-6 text-sm">
-          <Link
-            href="/"
-            className="text-ink-300 transition-colors hover:text-ink-100"
-          >
+        <nav className="flex items-center gap-5 text-sm sm:gap-6">
+          <Link href="/" className={linkClass("/")}>
             Signals
           </Link>
-          <Link
-            href="/method"
-            className="text-ink-300 transition-colors hover:text-ink-100"
-          >
+          <Link href="/history" className={linkClass("/history")}>
+            History
+          </Link>
+          <Link href="/method" className={linkClass("/method")}>
             Method
           </Link>
           <div className="flex items-center gap-2">
@@ -33,7 +42,9 @@ export function Header() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal-long opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-signal-long" />
             </span>
-            <span className="font-mono text-xs text-ink-300">LIVE</span>
+            <span className="hidden font-mono text-xs text-ink-300 sm:inline">
+              LIVE
+            </span>
           </div>
         </nav>
       </div>
