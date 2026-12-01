@@ -31,3 +31,22 @@ export function formatTimeAgo(iso: string): string {
   if (hours < 24) return `${hours}h ago`;
   return `${Math.floor(hours / 24)}d ago`;
 }
+
+/**
+ * Split an array into fixed-size chunks.
+ */
+export function chunkArray<T>(items: T[], size: number): T[][] {
+  if (size <= 0) return items.length > 0 ? [items] : [];
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size));
+  }
+  return chunks;
+}
+
+/**
+ * Async delay helper for rate-limit pacing and retry backoff.
+ */
+export function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
