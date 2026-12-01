@@ -5,7 +5,12 @@
 
 import { getLivePrices } from "./prices";
 import { getActiveSignals } from "./signals";
-import { getSupabaseAdmin, isSupabaseAdminConfigured } from "./supabase-admin";
+import { mapRowToSignal } from "./supabase";
+import {
+  getSupabaseAdmin,
+  getSupabaseAdminDiagnostics,
+  isSupabaseAdminConfigured,
+} from "./supabase-admin";
 import type { Signal } from "./types";
 
 export type StatusUpdateResult = {
@@ -45,14 +50,35 @@ export async function updateSignalStatuses(): Promise<{
   dryRun: boolean;
   errors: string[];
 }> {
-  const active = await getActiveSignals();
-  const symbols = active.map((s) => s.symbol);
-  const prices = await getLivePrices(symbols);
-
   const updated: StatusUpdateResult[] = [];
   const errors: string[] = [];
   const admin = getSupabaseAdmin();
   const dryRun = !admin;
+
+  let active: Signal[];
+  if (admin) {
+    // Query with the service-role client so invalid admin keys fail immediately
+    // even when no active signal has crossed TP1/SL yet.
+    const { data, error } = await admin
+      .from("signals")
+      .select("*")
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) {
+      const diag = getSupabaseAdminDiagnostics();
+      const suffix = diag.hint ? ` (${diag.hint})` : "";
+      errors.push(`supabase-admin: ${error.message}${suffix}`);
+      return { checked: 0, updated, dryRun, errors };
+    }
+    active = (data ?? []).map(mapRowToSignal);
+  } else {
+    active = await getActiveSignals();
+  }
+
+  const symbols = active.map((s) => s.symbol);
+  const prices = await getLivePrices(symbols);
 
   for (const signal of active) {
     const live = prices[signal.symbol.toUpperCase()];

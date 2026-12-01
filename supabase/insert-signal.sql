@@ -24,6 +24,7 @@ insert into public.signals (
   array[60650, 62450, 64800],     -- take profit (TP1, TP2, TP3)
   2.7,                            -- risk:reward (ke target TP2)
   80,                             -- confidence 0-100
+  79,                             -- win_rate 0-100
   '4H',                           -- timeframe
   'active',                       -- active | hit_tp | hit_sl | expired
   'Ringkas thesis sinyal di sini.',

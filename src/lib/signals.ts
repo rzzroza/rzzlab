@@ -124,10 +124,6 @@ export async function getSignalsByStatus(
     return mockPool().filter((s) => statuses.includes(s.status));
   }
 
-  if (data.length === 0) {
-    return mockPool().filter((s) => statuses.includes(s.status));
-  }
-
   return data.map(mapRowToSignal);
 }
 
@@ -147,9 +143,10 @@ export async function getSignal(id: string): Promise<Signal | null> {
     .eq("id", id)
     .maybeSingle();
 
-  if (error || !data) {
+  if (error) {
+    console.error("[signals] Supabase error on getSignal, checking mock:", error.message);
     return getMockById(id) ?? MOCK_CLOSED.find((s) => s.id === id) ?? null;
   }
 
-  return mapRowToSignal(data);
+  return data ? mapRowToSignal(data) : null;
 }
