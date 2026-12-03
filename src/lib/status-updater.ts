@@ -1,16 +1,13 @@
 /**
  * Auto-close active signals when live price hits TP1 or SL.
- * Free-tier: Binance → CoinGecko via getLivePrices.
+ * The full snapshot is read and written through the configured repository:
+ * - local file in GitHub Actions jobs
+ * - GitHub Contents API when a write token is configured
+ * - read-only raw GitHub for the public site
  */
 
 import { getLivePrices } from "./prices";
-import { getActiveSignals } from "./signals";
-import { mapRowToSignal } from "./supabase";
-import {
-  getSupabaseAdmin,
-  getSupabaseAdminDiagnostics,
-  isSupabaseAdminConfigured,
-} from "./supabase-admin";
+import { getSignalsRepository, type SignalsRepositorySource } from "./signals-repository";
 import type { Signal } from "./types";
 
 export type StatusUpdateResult = {
@@ -24,6 +21,14 @@ export type StatusUpdateResult = {
   stopLoss: number;
   takeProfit1: number;
 };
+
+export interface StatusUpdateSummary {
+  checked: number;
+  updated: StatusUpdateResult[];
+  dryRun: boolean;
+  source: SignalsRepositorySource;
+  errors: string[];
+}
 
 function evaluateStatus(
   signal: Signal,
@@ -40,54 +45,34 @@ function evaluateStatus(
   return null;
 }
 
-/**
- * Scan active signals, compare to live price, update status in Supabase when configured.
- * Without admin env, returns dry-run results only (no write).
- */
-export async function updateSignalStatuses(): Promise<{
-  checked: number;
-  updated: StatusUpdateResult[];
-  dryRun: boolean;
-  errors: string[];
-}> {
-  const updated: StatusUpdateResult[] = [];
-  const errors: string[] = [];
-  const admin = getSupabaseAdmin();
-  const dryRun = !admin;
+function statusUpdatesFor(
+  signals: Signal[],
+  prices: Awaited<ReturnType<typeof getLivePrices>>,
+  errors: string[]
+): StatusUpdateResult[] {
+  const updates: StatusUpdateResult[] = [];
+  const seenSymbols = new Set<string>();
 
-  let active: Signal[];
-  if (admin) {
-    // Query with the service-role client so invalid admin keys fail immediately
-    // even when no active signal has crossed TP1/SL yet.
-    const { data, error } = await admin
-      .from("signals")
-      .select("*")
-      .eq("status", "active")
-      .order("created_at", { ascending: false })
-      .limit(100);
-
-    if (error) {
-      const diag = getSupabaseAdminDiagnostics();
-      const suffix = diag.hint ? ` (${diag.hint})` : "";
-      errors.push(`supabase-admin: ${error.message}${suffix}`);
-      return { checked: 0, updated, dryRun, errors };
+  for (const signal of signals) {
+    const symbol = signal.symbol.toUpperCase();
+    const live = prices[symbol];
+    if (!live || !Number.isFinite(live.price)) {
+      if (!seenSymbols.has(symbol)) {
+        errors.push(`${symbol}: harga live tidak tersedia`);
+        seenSymbols.add(symbol);
+      }
+      continue;
     }
-    active = (data ?? []).map(mapRowToSignal);
-  } else {
-    active = await getActiveSignals();
-  }
 
-  const symbols = active.map((s) => s.symbol);
-  const prices = await getLivePrices(symbols);
-
-  for (const signal of active) {
-    const live = prices[signal.symbol.toUpperCase()];
-    if (!live || !Number.isFinite(live.price)) continue;
+    if (!Number.isFinite(signal.takeProfit[0])) {
+      errors.push(`${signal.id}: TP1 tidak valid, status tidak diperiksa`);
+      continue;
+    }
 
     const next = evaluateStatus(signal, live.price);
     if (!next) continue;
 
-    const row: StatusUpdateResult = {
+    updates.push({
       signalId: signal.id,
       symbol: signal.symbol,
       direction: signal.direction,
@@ -96,31 +81,80 @@ export async function updateSignalStatuses(): Promise<{
       price: live.price,
       entry: signal.entry,
       stopLoss: signal.stopLoss,
-      takeProfit1: signal.takeProfit[0] ?? 0,
-    };
-
-    if (admin) {
-      const { error } = await admin
-        .from("signals")
-        .update({ status: next, updated_at: new Date().toISOString() })
-        .eq("id", signal.id)
-        .eq("status", "active");
-
-      if (error) {
-        errors.push(`${signal.id}: ${error.message}`);
-        continue;
-      }
-    }
-
-    updated.push(row);
+      takeProfit1: signal.takeProfit[0],
+    });
   }
 
-  return {
-    checked: active.length,
-    updated,
-    dryRun,
-    errors,
-  };
+  return updates;
 }
 
-export { isSupabaseAdminConfigured };
+/**
+ * Scan active signals and persist status changes in one snapshot write.
+ * With a read-only repository this returns the computed updates with dryRun=true.
+ */
+export async function updateSignalStatuses(options?: {
+  dryRun?: boolean;
+}): Promise<StatusUpdateSummary> {
+  const repository = getSignalsRepository();
+  const errors: string[] = [];
+  const current = await repository.read();
+  const active = current.signals.filter((signal) => signal.status === "active");
+  const prices = await getLivePrices(active.map((signal) => signal.symbol));
+  const updates = statusUpdatesFor(active, prices, errors);
+  const dryRun = options?.dryRun ?? repository.source === "github-raw";
+
+  if (dryRun || updates.length === 0) {
+    return {
+      checked: active.length,
+      updated: updates,
+      dryRun,
+      source: repository.source,
+      errors,
+    };
+  }
+
+  try {
+    const applied = await repository.update((latest) => {
+      const latestActive = latest.signals.filter(
+        (signal) => signal.status === "active"
+      );
+      const latestUpdates = statusUpdatesFor(latestActive, prices, errors);
+      if (latestUpdates.length === 0) {
+        return { next: latest, result: [] };
+      }
+      const statusById = new Map(
+        latestUpdates.map((update) => [update.signalId, update.newStatus])
+      );
+      const now = new Date().toISOString();
+      const signals = latest.signals.map((signal) => {
+        const nextStatus = statusById.get(signal.id);
+        return nextStatus
+          ? { ...signal, status: nextStatus, updatedAt: now }
+          : signal;
+      });
+
+      return {
+        next: { ...latest, updatedAt: now, signals },
+        result: latestUpdates,
+      };
+    });
+
+    return {
+      checked: active.length,
+      updated: applied,
+      dryRun: false,
+      source: repository.source,
+      errors,
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    errors.push(`write: ${message}`);
+    return {
+      checked: active.length,
+      updated: [],
+      dryRun: true,
+      source: repository.source,
+      errors,
+    };
+  }
+}

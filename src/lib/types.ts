@@ -56,6 +56,7 @@ export interface Signal {
   timeframe: string;
   status: "active" | "hit_tp" | "hit_sl" | "expired";
   createdAt: string;
+  updatedAt?: string;
   factors: Factor[];
   summary: string;
 }

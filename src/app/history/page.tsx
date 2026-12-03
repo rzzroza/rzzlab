@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { DataStatusBanner, dataSourceLabel } from "@/components/DataStatusBanner";
 import { Header } from "@/components/Header";
-import { getClosedSignals } from "@/lib/signals";
-import { isSupabaseConfigured } from "@/lib/supabase";
+import { CLOSED_STATUSES, getSignalsSnapshot } from "@/lib/signals";
 import { cn, formatPrice, formatTimeAgo } from "@/lib/utils";
 import type { Signal } from "@/lib/types";
 
@@ -26,7 +26,10 @@ export default async function HistoryPage({
   searchParams?: Promise<{ status?: string }>;
 }) {
   const { status: statusFilter = "all" } = (await searchParams) ?? {};
-  const closed = await getClosedSignals();
+  const snapshot = await getSignalsSnapshot();
+  const closed = snapshot.signals.filter((signal) =>
+    CLOSED_STATUSES.includes(signal.status)
+  );
 
   const filtered =
     statusFilter === "hit_tp"
@@ -57,6 +60,8 @@ export default async function HistoryPage({
             expired. Status di-update otomatis dari harga live (cron).
           </p>
         </section>
+
+        <DataStatusBanner source={snapshot.source} />
 
         {/* Stats */}
         <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -122,7 +127,7 @@ export default async function HistoryPage({
           ))}
           <span className="ml-auto font-mono text-xs text-ink-400">
             {filtered.length} sinyal
-            {!isSupabaseConfigured && (
+            {snapshot.source === "mock" && (
               <span className="ml-2 rounded bg-base-700 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-ink-300">
                 mock
               </span>
@@ -211,16 +216,18 @@ export default async function HistoryPage({
 
           {filtered.length === 0 && (
             <p className="py-16 text-center text-ink-400">
-              Belum ada sinyal tertutup
-              {statusFilter !== "all" ? ` dengan status ini` : ""}.
-              {" "}
-              Cron status updater akan mengisi riwayat saat TP/SL tertembus.
+              {snapshot.source === "unavailable"
+                ? "Data sinyal tidak tersedia. Coba beberapa saat lagi."
+                : `Belum ada sinyal tertutup${
+                    statusFilter !== "all" ? " dengan status ini" : ""
+                  }. Job status updater akan mengisi riwayat saat TP/SL tertembus.`}
             </p>
           )}
         </div>
 
         <p className="mt-6 text-center font-mono text-xs text-ink-500">
           Realized WR = hit_tp / (hit_tp + hit_sl). Expired tidak dihitung.
+          {" "}Sumber: {dataSourceLabel(snapshot.source)}.
         </p>
       </main>
     </>

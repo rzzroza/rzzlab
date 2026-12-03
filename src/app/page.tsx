@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { DataStatusBanner, dataSourceLabel } from "@/components/DataStatusBanner";
 import { Header } from "@/components/Header";
 import { SignalCard } from "@/components/SignalCard";
 import { getLiveFearAndGreed } from "@/lib/evaluator";
 import { getLivePrices } from "@/lib/prices";
-import { getActiveSignals } from "@/lib/signals";
-import { isSupabaseConfigured } from "@/lib/supabase";
+import { getSignalsSnapshot } from "@/lib/signals";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,8 @@ export default async function HomePage({
   searchParams?: Promise<{ tab?: string }>;
 }) {
   const { tab = "all" } = (await searchParams) ?? {};
-  const allActive = await getActiveSignals();
+  const snapshot = await getSignalsSnapshot();
+  const allActive = snapshot.signals.filter((signal) => signal.status === "active");
 
   const active =
     tab === "btc"
@@ -59,6 +60,8 @@ export default async function HomePage({
             Bukan saran keuangan. Selalu kelola risiko sendiri.
           </p>
         </section>
+
+        <DataStatusBanner source={snapshot.source} />
 
         {/* Fear & Greed Banner */}
         {fng && (
@@ -123,7 +126,7 @@ export default async function HomePage({
                 live
               </span>
             )}
-            {!isSupabaseConfigured && (
+            {snapshot.source === "mock" && (
               <span className="rounded bg-base-700 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-ink-300">
                 mock signals
               </span>
@@ -144,7 +147,9 @@ export default async function HomePage({
 
         {active.length === 0 && (
           <p className="py-16 text-center text-ink-400">
-            Belum ada sinyal aktif untuk kategori ini.
+            {snapshot.source === "unavailable"
+              ? "Data sinyal tidak tersedia. Coba beberapa saat lagi."
+              : "Belum ada sinyal aktif untuk kategori ini."}
           </p>
         )}
 
@@ -152,7 +157,11 @@ export default async function HomePage({
           <p>rzzLAB · public signals</p>
           <p className="mt-1">
             Harga: {sourceLabel ?? "—"}
-            {isSupabaseConfigured ? " · Sinyal: Supabase" : " · Sinyal: mock"}
+            {" · Sinyal: "}
+            {dataSourceLabel(snapshot.source)}
+            {snapshot.updatedAt
+              ? ` · data ${new Date(snapshot.updatedAt).toLocaleString("id-ID")}`
+              : ""}
           </p>
         </footer>
       </main>

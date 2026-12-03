@@ -6,7 +6,7 @@
 
 import { calculateConfluence, getLiveFearAndGreed } from "./evaluator";
 import { getLivePrices } from "./prices";
-import { getSupabaseAdmin } from "./supabase-admin";
+import { getSignalsRepository, type SignalsRepositorySource } from "./signals-repository";
 import {
   MANDATORY_FACTORS,
   type Direction,
@@ -466,9 +466,11 @@ export async function runSemiAutoPipeline(options?: {
   skipped: string[];
   dryRun: boolean;
   errors: string[];
+  source: SignalsRepositorySource;
 }> {
   const symbols = options?.symbols ?? [...WATCHLIST];
   const publish = options?.publish === true;
+  const repository = getSignalsRepository();
 
   const [prices, fng] = await Promise.all([
     getLivePrices(symbols),
@@ -479,8 +481,26 @@ export async function runSemiAutoPipeline(options?: {
   const published: string[] = [];
   const skipped: string[] = [];
   const errors: string[] = [];
-  const admin = getSupabaseAdmin();
-  const dryRun = !admin || !publish;
+  let current;
+  try {
+    current = await repository.read();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      candidates,
+      published,
+      skipped,
+      dryRun: true,
+      errors: [`read: ${message}`],
+      source: repository.source,
+    };
+  }
+  const dryRun = !publish || repository.source === "github-raw";
+  const currentActiveSymbols = new Set(
+    current.signals
+      .filter((signal) => signal.status === "active")
+      .map((signal) => signal.symbol.toUpperCase())
+  );
 
   for (const symbol of symbols) {
     const live = prices[symbol.toUpperCase()];
@@ -545,47 +565,54 @@ export async function runSemiAutoPipeline(options?: {
       skipped.push(
         `${symbol}: konfluensi lemah (score=${confluence.score}, WR=${confluence.estimatedWinRate})`
       );
-      continue;
-    }
-
-    if (publish && admin) {
-      const { data: existing } = await admin
-        .from("signals")
-        .select("id")
-        .eq("symbol", candidate.symbol)
-        .eq("status", "active")
-        .limit(1);
-
-      if (existing && existing.length > 0) {
-        skipped.push(`${symbol}: already has active signal`);
-        continue;
-      }
-
-      const { error } = await admin.from("signals").insert({
-        symbol: candidate.symbol,
-        name: candidate.name,
-        direction: candidate.direction,
-        entry: candidate.entry,
-        stop_loss: candidate.stopLoss,
-        take_profit: candidate.takeProfit,
-        risk_reward: candidate.riskReward,
-        confidence: candidate.confidence,
-        win_rate: candidate.winRate,
-        timeframe: candidate.timeframe,
-        status: "active",
-        summary: candidate.summary,
-        factors: candidate.factors,
-      });
-
-      if (error) {
-        errors.push(`${symbol}: ${error.message}`);
-      } else {
-        published.push(symbol);
-      }
+    } else if (dryRun && currentActiveSymbols.has(candidate.symbol)) {
+      skipped.push(`${symbol}: already has active signal`);
     }
   }
 
-  return { candidates, published, skipped, dryRun, errors };
+  if (dryRun) {
+    if (publish && repository.source === "github-raw") {
+      errors.push("write: repository is read-only (configure GITHUB_DATA_TOKEN)");
+    }
+    return { candidates, published, skipped, dryRun, errors, source: repository.source };
+  }
+
+  try {
+    const result = await repository.update((latest) => {
+      const activeSymbols = new Set(
+        latest.signals
+          .filter((signal) => signal.status === "active")
+          .map((signal) => signal.symbol.toUpperCase())
+      );
+      const now = new Date().toISOString();
+      const toPublish = candidates.filter((candidate) => {
+        if (!candidate.publishReady) return false;
+        if (activeSymbols.has(candidate.symbol)) {
+          skipped.push(`${candidate.symbol}: already has active signal`);
+          return false;
+        }
+        activeSymbols.add(candidate.symbol);
+        return true;
+      });
+
+      if (toPublish.length === 0) {
+        return { next: latest, result: [] };
+      }
+
+      const signals = [...toPublish, ...latest.signals];
+      return {
+        next: { ...latest, updatedAt: now, signals },
+        result: toPublish,
+      };
+    });
+
+    published.push(...result.map((candidate) => candidate.symbol));
+    return { candidates, published, skipped, dryRun: false, errors, source: repository.source };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    errors.push(`write: ${message}`);
+    return { candidates, published, skipped, dryRun: true, errors, source: repository.source };
+  }
 }
 
 export { WATCHLIST };

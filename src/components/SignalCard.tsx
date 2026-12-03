@@ -127,7 +127,9 @@ export function SignalCard({
               TP1
             </div>
             <div className="mt-0.5 font-mono text-sm font-medium text-signal-long">
-              {formatPrice(signal.takeProfit[0])}
+              {signal.takeProfit[0] != null
+                ? formatPrice(signal.takeProfit[0])
+                : "—"}
             </div>
           </div>
         </div>

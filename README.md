@@ -19,7 +19,7 @@ Dikunci dari konfirmasi pemilik: **1B · 2A · 3B · 4A · 5A** + **anti-ai-webs
 | **3B** | **Input sinyal** | **Semi-otomatis dari data** (free-tier aware): pipeline/data membantu menyusun kandidat + faktor; tetap dalam batas API gratis. Bukan pure manual-only, bukan black-box bot tanpa kerangka 20 faktor. |
 | **4A** | **Halaman `/method`** | **Mirror penuh 20 faktor** seperti di README (bukan versi dipotong). Sumber kebenaran sama antara docs dan UI. |
 | **5A** | **Strategi bisnis** | **Tidak dicantumkan** di README/produk teknis. Tidak ada section monetisasi, membership berbayar, atau alert premium. |
-| — | **Budget** | **Rp 0** — Vercel free, Supabase free, API publik Binance/CoinGecko. |
+| — | **Budget** | **Rp 0** — Vercel free, GitHub data repo + Actions, API publik Binance/CoinGecko. |
 | — | **Design** | Wajib **anti-ai-website skill**: human-crafted, tidak terlihat template AI generik. Jelas, simpel, modern, profesional, data-dense trading desk — bukan hero generik + features + pricing + CTA. |
 
 Kalau suatu fitur bertentangan dengan tabel di atas, **tabel ini yang menang** sampai README diubah sengaja.
@@ -92,7 +92,7 @@ Kalau suatu fitur bertentangan dengan tabel di atas, **tabel ini yang menang** s
 | Frontend | Next.js 15 App Router, TypeScript, Tailwind |
 | Design system | anti-ai-website (human, sharp, data-dense) |
 | Animasi | GSAP, Motion, Lenis |
-| Data sinyal | Supabase (RLS public read) + fallback mock |
+| Data sinyal | GitHub data repo (JSON terversi) + GitHub Actions writer |
 | Input / pipeline | Semi-otomatis + free-tier APIs |
 | Harga | Binance (utama), CoinGecko (fallback) |
 | Hosting | Vercel |
@@ -100,7 +100,7 @@ Kalau suatu fitur bertentangan dengan tabel di atas, **tabel ini yang menang** s
 | Deploy | Git push → production |
 
 ### Roadmap arah
-1. **MVP** — feed + detail + live price + mock/Supabase, UI anti-AI  
+1. **MVP** — feed + detail + live price + GitHub data repo, UI anti-AI  
 2. **Data** — schema 20 faktor, seed, mapping symbol menuju top 250  
 3. **Pipeline semi-otomatis** — kandidat sinyal dari data publik (rate-limit safe)  
 4. **`/method`** — mirror penuh 20 faktor (4A)  
@@ -132,7 +132,7 @@ rzzlab/
 │   ├── app/
 │   ├── components/
 │   └── lib/
-└── supabase/
+└── scripts/
 ```
 
 ### Root — konfigurasi
@@ -143,7 +143,7 @@ rzzlab/
 | `tsconfig.json` | TS + alias `@/` → `src/` |
 | `tailwind.config.ts` | Tema dark, signal-long/short |
 | `postcss.config.mjs` | Tailwind pipeline |
-| `.env.example` | Supabase, CoinGecko, Binance |
+| `.env.example` | GitHub data repo, CoinGecko, Binance |
 | `.gitignore` | node_modules, .env.local, build |
 | `README.md` | Keputusan, 20 faktor, struktur, stack |
 
@@ -164,21 +164,33 @@ Header.tsx | SignalCard.tsx | FactorBadge.tsx | SmoothScroll.tsx
 
 ### `src/lib/`
 ```
-types.ts | utils.ts | signals.ts | supabase.ts | mock-signals.ts
+types.ts | utils.ts | signals.ts | signals-schema.ts | signals-repository.ts | mock-signals.ts
 binance.ts | coingecko.ts | prices.ts
 ```
 
-### `supabase/`
+### `scripts/`
 ```
-schema.sql | seed.sql | insert-signal.sql
+update-status.ts | run-pipeline.ts | seed-data.ts
+```
+
+### Repo data terpisah
+```
+rzzroza/rzzlab-data
+├── data/signals.json                 # sumber data publik (schema v1)
+└── .github/workflows/update-signals.yml  # job status/pipeline + commit
 ```
 
 ### Alur data
 ```
-[Supabase / mock] → getActiveSignals / getSignal → UI
+[GitHub data repo JSON] → getSignalsSnapshot → UI
+[GitHub Actions job] → update-status / pipeline → commit data/signals.json
 [Binance → CoinGecko] → getLivePrices → harga + vs entry
 [Pipeline data semi-auto] → kandidat + metrik faktor (3B, free-tier)
 ```
+
+Data repo bersifat publik karena sinyal situs memang publik. Aplikasi membaca
+`raw.githubusercontent.com` tanpa token; job menulis lewat checkout + `GITHUB_TOKEN`
+di repo data. Tidak ada service-role key atau Supabase yang dipakai.
 
 ### Prinsip UI (anti-ai-website skill)
 - Dark trading-desk, tipografi tegas, data-dense
@@ -196,7 +208,7 @@ schema.sql | seed.sql | insert-signal.sql
 ## Stack
 - Next.js 15 + Tailwind
 - GSAP + Motion + Lenis
-- Supabase
+- GitHub data repo (`rzzroza/rzzlab-data`) + GitHub Actions
 - Binance (harga utama) + CoinGecko (fallback)
 - Vercel + **rzzlab.xyz**
 - Design: **anti-ai-website skill**
@@ -207,11 +219,16 @@ schema.sql | seed.sql | insert-signal.sql
 
 Env opsional:
 ```
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SIGNALS_DATA_REPO=rzzroza/rzzlab-data
+SIGNALS_DATA_BRANCH=main
+SIGNALS_DATA_PATH=data/signals.json
 COINGECKO_API_KEY=
 BINANCE_API_BASE=https://data-api.binance.vision
 ```
+
+`GITHUB_DATA_TOKEN` hanya diperlukan bila ingin menulis langsung dari Vercel
+(fine-grained PAT, Contents: Read and write pada data repo). Dengan workflow
+GitHub Actions, token ini tidak diperlukan di Vercel.
 
 ## Local
 ```bash
@@ -220,10 +237,23 @@ cp .env.example .env.local
 npm run dev
 ```
 
+Untuk memakai salinan data lokal:
+```bash
+SIGNALS_DATA_FILE=/path/ke/rzzlab-data/data/signals.json npm run dev
+```
+
 ## Setup production
 1. Connect `rzzroza/rzzlab` → Vercel **rzzlab**
-2. Supabase: `schema.sql` + `seed.sql` + env, redeploy
-3. Domain `rzzlab.xyz` / `www`
+2. Buat/seed `rzzroza/rzzlab-data` dan aktifkan workflow `update-signals.yml`
+3. Pastikan env Supabase lama dihapus dari Vercel; redeploy
+4. Domain `rzzlab.xyz` / `www`
+
+### Batas yang perlu diketahui
+- Ini penyimpanan JSON terversi untuk data kecil, bukan database transaksional
+  berkapasitas tinggi. Setiap perubahan menghasilkan satu commit.
+- GitHub Actions dapat tertunda/melewatkan jadwal saat beban tinggi; commit
+  hanya dibuat bila data berubah.
+- Jangan simpan rahasia di repo data. Data repo bersifat publik.
 
 ## Disclaimer
 Sinyal informatif / edukatif. Bukan saran investasi. Trading crypto berisiko tinggi.

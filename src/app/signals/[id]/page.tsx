@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DataStatusBanner } from "@/components/DataStatusBanner";
 import { Header } from "@/components/Header";
 import { FactorBadge } from "@/components/FactorBadge";
 import { calculateConfluence } from "@/lib/evaluator";
 import { getLivePrices } from "@/lib/prices";
-import { getSignal } from "@/lib/signals";
+import { getSignalsSnapshot } from "@/lib/signals";
 import { FACTOR_CATEGORIES, MANDATORY_FACTORS } from "@/lib/types";
 import { cn, formatPrice, formatTimeAgo } from "@/lib/utils";
 
@@ -18,7 +19,24 @@ export default async function SignalDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const signal = await getSignal(id);
+  const snapshot = await getSignalsSnapshot();
+  const signal = snapshot.signals.find((candidate) => candidate.id === id);
+
+  if (!signal && snapshot.source === "unavailable") {
+    return (
+      <>
+        <Header />
+        <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+          <DataStatusBanner source={snapshot.source} />
+          <p className="text-ink-300">Data sinyal tidak tersedia.</p>
+          <Link href="/" className="mt-4 inline-block font-mono text-xs text-accent hover:underline">
+            ← Kembali ke feed
+          </Link>
+        </main>
+      </>
+    );
+  }
+
   if (!signal) notFound();
 
   const prices = await getLivePrices([signal.symbol]);
@@ -54,6 +72,7 @@ export default async function SignalDetailPage({
     <>
       <Header />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+        <DataStatusBanner source={snapshot.source} />
         <Link
           href="/"
           className="mb-6 inline-flex items-center gap-1 font-mono text-xs text-ink-400 transition-colors hover:text-ink-200"
@@ -361,7 +380,7 @@ export default async function SignalDetailPage({
                 </div>
               )}
             </div>
-          ) : (
+          ) : signal.factors.length > 0 ? (
             <div className="space-y-2.5">
               {signal.factors.map((f) => (
                 <div
@@ -380,6 +399,10 @@ export default async function SignalDetailPage({
                 </div>
               ))}
             </div>
+          ) : (
+            <p className="rounded-lg border border-base-700 bg-base-800/40 p-4 text-sm text-ink-400">
+              Breakdown faktor tidak tersedia untuk sinyal ini.
+            </p>
           )}
         </section>
 

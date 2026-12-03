@@ -6,30 +6,34 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "job:update-status": "tsx scripts/update-status.ts",
+    "job:pipeline": "tsx scripts/run-pipeline.ts",
+    "job:pipeline:publish": "tsx scripts/run-pipeline.ts --publish",
+    "data:seed": "tsx scripts/seed-data.ts"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.1",
+    "clsx": "^2.1.1",
+    "gsap": "^3.12.5",
+    "lenis": "^1.1.18",
+    "lucide-react": "^0.468.0",
+    "motion": "^11.15.0",
     "next": "15.5.29",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "gsap": "^3.12.5",
-    "@gsap/react": "^2.1.1",
-    "lenis": "^1.1.18",
-    "motion": "^11.15.0",
-    "@supabase/supabase-js": "^2.47.10",
-    "lucide-react": "^0.468.0",
-    "clsx": "^2.1.1",
     "tailwind-merge": "^2.5.5"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "typescript": "^5",
-    "tailwindcss": "^3.4.16",
-    "postcss": "^8",
     "autoprefixer": "^10",
     "eslint": "^9",
-    "eslint-config-next": "15.5.29"
+    "eslint-config-next": "15.5.29",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.16",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
   }
 }
