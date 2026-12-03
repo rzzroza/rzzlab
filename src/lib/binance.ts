@@ -19,9 +19,15 @@ function pairToSymbol(pair: string): string {
   return pair.replace(/USDT$/i, "").toUpperCase();
 }
 
-const BASE =
-  process.env.BINANCE_API_BASE?.replace(/\/$/, "") ||
-  "https://api.binance.com";
+const BASES = Array.from(
+  new Set(
+    [
+      process.env.BINANCE_API_BASE?.replace(/\/$/, ""),
+      "https://data-api.binance.vision",
+      "https://api.binance.com",
+    ].filter((base): base is string => Boolean(base))
+  )
+);
 
 async function fetchBinanceChunk(
   pairs: string[]
@@ -30,28 +36,52 @@ async function fetchBinanceChunk(
 
   // Binance expects JSON array in query: symbols=["BTCUSDT","ETHUSDT"]
   const symbolsParam = encodeURIComponent(JSON.stringify(pairs));
-  const url = `${BASE}/api/v3/ticker/24hr?symbols=${symbolsParam}`;
+  let data:
+    | Array<{
+        symbol: string;
+        lastPrice: string;
+        priceChangePercent: string;
+      }>
+    | null = null;
 
-  const res = await fetch(url, {
-    headers: { Accept: "application/json" },
-    next: { revalidate: 15 },
-  });
+  for (const base of BASES) {
+    const url = `${base}/api/v3/ticker/24hr?symbols=${symbolsParam}`;
+    try {
+      const res = await fetch(url, {
+        headers: { Accept: "application/json" },
+        next: { revalidate: 15 },
+      });
 
-  if (!res.ok) {
-    console.error("[binance] HTTP", res.status, await res.text());
-    return {};
+      if (!res.ok) {
+        // 451 = region restriction; try the next public market-data host.
+        const body = await res.text();
+        if (res.status === 451) {
+          console.warn(
+            `[binance] ${base} unavailable in this region (451); trying next endpoint`
+          );
+        } else {
+          console.error(`[binance] ${base} HTTP`, res.status, body);
+        }
+        continue;
+      }
+
+      const payload = (await res.json()) as unknown;
+      if (!Array.isArray(payload)) {
+        console.error(`[binance] ${base} unexpected payload`);
+        continue;
+      }
+      data = payload as Array<{
+        symbol: string;
+        lastPrice: string;
+        priceChangePercent: string;
+      }>;
+      break;
+    } catch (error) {
+      console.error(`[binance] ${base} fetch failed:`, error);
+    }
   }
 
-  const data = (await res.json()) as Array<{
-    symbol: string;
-    lastPrice: string;
-    priceChangePercent: string;
-  }>;
-
-  if (!Array.isArray(data)) {
-    console.error("[binance] unexpected payload");
-    return {};
-  }
+  if (!data) return {};
 
   const now = new Date().toISOString();
   const out: Record<string, LivePrice> = {};
