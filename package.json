@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
     "job:update-status": "tsx scripts/update-status.ts",
     "job:pipeline": "tsx scripts/run-pipeline.ts",
     "job:pipeline:publish": "tsx scripts/run-pipeline.ts --publish",
